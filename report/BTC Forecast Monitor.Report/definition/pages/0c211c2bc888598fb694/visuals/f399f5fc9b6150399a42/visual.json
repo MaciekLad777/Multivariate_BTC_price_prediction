@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "UTC periods  •  Band midpoint = (low + high) / 2  •  Consensus = median of issue midpoints  •  Darker cells mean more forecasts cover that price  •  Backtest = reconstructed history",
+                    "value": "Market data: CoinLore (coinlore.com)  •  UTC periods  •  Consensus = median of issue midpoints  •  Darker cells = higher agreement  •  Backtest = reconstructed history",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#354960",

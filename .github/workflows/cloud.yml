@@ -1,7 +1,7 @@
 name: Cloud forecast monitor
 on:
   push:
-    branches: [btc-forecast-monitor]
+    branches: [main, btc-forecast-monitor]
   schedule:
     - cron: '35 1 * * *'
   workflow_dispatch:
