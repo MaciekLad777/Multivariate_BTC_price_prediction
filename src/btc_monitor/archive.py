@@ -95,7 +95,14 @@ def export_json(archive: Path, output: Path, results: Path | None = None) -> Non
     with closing(database(archive)) as conn, conn:
         conn.execute("BEGIN")
         forecasts = [dict(row) for row in conn.execute(
-            "SELECT *, (lower_usd+upper_usd)/2 AS midpoint_usd FROM forecasts ORDER BY origin, scale, lead"
+            """SELECT *, (lower_usd+upper_usd)/2 AS midpoint_usd FROM forecasts AS f
+               WHERE kind != 'live' OR NOT EXISTS (
+                 SELECT 1 FROM forecasts AS newer
+                 WHERE newer.kind = 'live' AND newer.origin = f.origin
+                   AND newer.scale = f.scale AND newer.lead = f.lead
+                   AND (newer.recorded_at > f.recorded_at OR
+                        (newer.recorded_at = f.recorded_at AND newer.model_version > f.model_version))
+               ) ORDER BY origin, scale, lead"""
         )]
         actuals = [dict(row) for row in conn.execute("SELECT * FROM actuals ORDER BY target_start, scale")]
     latest_origin = max((row["origin"] for row in forecasts if row["kind"] == "live"), default=None)

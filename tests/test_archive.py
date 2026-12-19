@@ -120,3 +120,21 @@ def test_export_exposes_winning_benchmark_as_selected_backtest(tmp_path):
         ("day", "benchmark:hash"), ("day", "selected-benchmark:hash"), ("week", "benchmark:hash")}
     with closing(database(archive)) as conn:
         assert conn.execute("SELECT count(*) FROM forecasts").fetchone()[0] == 2
+
+
+def test_export_uses_latest_live_version_per_issue_and_lead(tmp_path):
+    from contextlib import closing
+    from btc_monitor.archive import database
+
+    archive = tmp_path / "archive.sqlite3"
+    with closing(database(archive)) as conn, conn:
+        for version, timestamp, low in (("old", "2026-01-01T01:00:00+00:00", 100),
+                                         ("new", "2026-01-01T02:00:00+00:00", 101)):
+            conn.execute("INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         ("live", "2026-01-01", "day", 1, "2026-01-01", "2026-01-02", low, 110,
+                          version, "2026-01-01", timestamp))
+    output = tmp_path / "monitor.json"
+    export_json(archive, output)
+    assert [row["model_version"] for row in json.loads(output.read_text())["forecasts"]] == ["new"]
+    with closing(database(archive)) as conn:
+        assert conn.execute("SELECT count(*) FROM forecasts").fetchone()[0] == 2
