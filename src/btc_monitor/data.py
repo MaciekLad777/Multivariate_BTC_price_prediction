@@ -45,6 +45,10 @@ def validate_candles(frame: pd.DataFrame, start: date, end: date) -> None:
     if not frame.index.equals(expected):
         missing = expected.difference(frame.index)
         raise ValueError(f"Incomplete or duplicated candles. Missing UTC dates: {missing[:8].tolist()}")
+    validate_candle_values(frame)
+
+
+def validate_candle_values(frame: pd.DataFrame) -> None:
     prices = frame[["low", "high", "open", "close"]]
     if (
         not np.isfinite(frame.to_numpy(dtype=float)).all()

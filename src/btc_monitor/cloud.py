@@ -2,6 +2,8 @@
 
 import argparse
 import hashlib
+import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from time import sleep
@@ -9,13 +11,56 @@ from time import sleep
 import pandas as pd
 
 from .archive import export_json, import_backtests, publish_run
-from .data import atomic_csv, http_session, validate_candles
+from .data import atomic_csv, http_session, validate_candles, validate_candle_values
 from .dataset import make_features
 from .experiments import run_selection
 from .state import active_model_run, activate_model_run, model_run
 
 COINS = {"btc": 90, "eth": 80, "bnb": 2710, "bch": 2321, "doge": 2, "avax": 44883}
+SLUGS = {"btc": "bitcoin", "eth": "ethereum", "bnb": "binance-coin", "bch": "bitcoin-cash", "doge": "dogecoin", "avax": "avalanche"}
 API = "https://api.coinlore.net/api/v2/coin/ohlcv/"
+HISTORY_START = pd.Timestamp("2021-01-01")
+VALIDATION_START = "2022-01-01"
+HOLDOUT_START = "2023-01-01"
+COLUMNS = ["low", "high", "open", "close", "volume"]
+
+
+def validate_price_history(frame: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp, *, required: bool) -> None:
+    if required:
+        validate_candles(frame, start.date(), end.date())
+        return
+    expected = pd.date_range(start, end, inclusive="left")
+    if frame.empty or not frame.index.is_unique or not frame.index.isin(expected).all():
+        raise ValueError("Invalid dates in auxiliary coin history")
+    validate_candle_values(frame)
+
+
+def historical_prices(session, slug: str, start: pd.Timestamp, end: pd.Timestamp, *, required: bool) -> pd.DataFrame:
+    """Download exact OHLCV values from CoinLore's public historical table in yearly slices."""
+    pages = []
+    cursor = start
+    while cursor < end:
+        stop = min(end, cursor + pd.DateOffset(years=1))
+        url = f"https://www.coinlore.com/coin/{slug}/historical-data/{cursor.value // 10**9}/{stop.value // 10**9}"
+        response = session.get(url, timeout=60)
+        response.raise_for_status()
+        table = re.search(r'<table\b[^>]*\bid="ohlc"[^>]*>.*?<tbody>(.*?)</tbody>', response.text, re.S)
+        if table is None:
+            raise ValueError(f"Missing CoinLore historical table for {slug}: {cursor.date()}")
+        rows = []
+        for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', table.group(1), re.S):
+            values = re.findall(r'<td\b[^>]*\bdata-sort="([^"]+)"', row)
+            if len(values) != 8:
+                raise ValueError(f"Unexpected CoinLore historical row for {slug}: {cursor.date()}")
+            timestamp, opening, high, low, close, volume, _, _ = values
+            rows.append((pd.to_datetime(int(timestamp), unit="s"), float(low), float(high), float(opening), float(close), float(volume)))
+        page = pd.DataFrame(rows, columns=["date", *COLUMNS]).set_index("date").sort_index()
+        page = page.loc[(page.index >= cursor) & (page.index < stop)]
+        validate_price_history(page, cursor, stop, required=required)
+        pages.append(page)
+        cursor = stop
+        sleep(1.05)
+    return pd.concat(pages) if pages else pd.DataFrame(columns=COLUMNS, index=pd.DatetimeIndex([], name="date"))
 
 
 def refresh_prices(state: Path, cutoff: pd.Timestamp) -> dict[str, pd.DataFrame]:
@@ -27,15 +72,18 @@ def refresh_prices(state: Path, cutoff: pd.Timestamp) -> dict[str, pd.DataFrame]
             fresh = pd.DataFrame(response.json()["data"])
             fresh.index = pd.to_datetime(fresh.pop("time"), utc=True).dt.tz_localize(None)
             fresh.index.name = "date"
-            fresh = fresh[["low", "high", "open", "close", "volume"]].astype(float)
+            fresh = fresh[COLUMNS].astype(float)
             fresh = fresh.loc[fresh.index < cutoff].sort_index()
             path = state / f"{name}.csv"
             if path.exists():
                 cached = pd.read_csv(path, index_col="date", parse_dates=["date"])
                 fresh = pd.concat([cached.loc[cached.index < fresh.index.min()], fresh]).sort_index()
-            validate_candles(fresh, fresh.index.min().date(), cutoff.date())
+            if fresh.index.min() > HISTORY_START:
+                history = historical_prices(session, SLUGS[name], HISTORY_START, fresh.index.min(), required=name == "btc")
+                fresh = pd.concat([history, fresh]).sort_index()
+            validate_price_history(fresh, HISTORY_START, cutoff, required=name == "btc")
             atomic_csv(fresh, path)
-            frames[name] = fresh
+            frames[name] = fresh.reindex(pd.date_range(HISTORY_START, cutoff, inclusive="left", name="date"))
             sleep(1.05)
     return frames
 
@@ -53,21 +101,19 @@ def forecast(state: Path, *, retrain: bool = False) -> None:
     alt.index += pd.Timedelta(days=1)
     alt.index.name = "available_on"
     features = make_features(btc, prices["eth"], (alt,))
-    trained = retrain or not (state / "active-models.json").exists()
+    pointer = state / "active-models.json"
+    needs_history = not pointer.exists()
+    if pointer.exists():
+        settings = active_model_run(state) / "experiment-settings.json"
+        needs_history = json.loads(settings.read_text(encoding="utf-8"))["holdout_start"] != HOLDOUT_START
+    trained = retrain or needs_history
     if trained:
-        # The free API initially supplies a year. Expand the evaluation windows as history accumulates.
-        first = btc.index.min()
-        if (cutoff - first).days < 350:
-            raise ValueError("Insufficient history for the three forecast horizons")
-        validation_start = max((first + pd.Timedelta(days=140)).to_period("M").start_time,
-                               cutoff - pd.Timedelta(days=365*2))
-        holdout_start = max(validation_start + pd.DateOffset(months=4), cutoff - pd.Timedelta(days=365))
         run = model_run(state)
         source_hashes = {f"{name}.csv": hashlib.sha256((state / f"{name}.csv").read_bytes()).hexdigest()
                          for name in prices}
-        run_selection(features, btc, run, validation_start=str(validation_start.date()),
-                      holdout_start=str(holdout_start.date()), holdout_end=str(cutoff.date()),
-                      source_hashes=source_hashes, refit_days=90)
+        run_selection(features, btc, run, validation_start=VALIDATION_START,
+                      holdout_start=HOLDOUT_START, holdout_end=str(cutoff.date()),
+                      source_hashes=source_hashes, refit_days=180)
         activate_model_run(state, run)
     models = active_model_run(state)
     archive = state / "archive.sqlite3"
