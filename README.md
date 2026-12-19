@@ -1,5 +1,7 @@
 # BTC Forecast Monitor
 
+[Open the live interactive report](https://app.powerbi.com/view?r=eyJrIjoiYTFiNDFmYmQtZjZkOS00MmUwLWJjYmItMzgwMDQzZmFiYWU0IiwidCI6IjU1MjViMTZiLTI0NTUtNDVhMy04YzhiLTVmYTE4NDcwMGJjYiJ9) · [Daily cloud workflow](https://github.com/MaciekLad777/Multivariate_BTC_price_prediction/actions/workflows/cloud.yml)
+
 A daily BTC/USD range forecasting project with Python model selection and a one-page Power BI report. Each forecast origin issues seven daily, four Monday-start weekly and three calendar-month price ranges. The upper and lower bounds estimate the high and low of each complete UTC period.
 
 ## Cloud architecture
@@ -20,7 +22,7 @@ python -m pytest -q
 python -m btc_monitor.cloud --state state/cloud
 ```
 
-Use `--retrain` to run a fresh model comparison. Production is independent of the development computer. The scheduled job is configured at 01:35 UTC; failed runs can be rerun in Actions. The deployment uses serialized jobs to avoid competing state updates.
+Use `--retrain` to run a fresh model comparison. Production is independent of the development computer. The forecasting job is scheduled at 01:35 UTC; Power BI Service refreshes daily at 04:00 UTC using the public Web data source. Failed forecast runs can be rerun in Actions. The deployment uses serialized jobs to avoid competing state updates.
 
 The [Power BI project](report/README.md) consumes the stable cloud export at `https://raw.githubusercontent.com/MaciekLad777/Multivariate_BTC_price_prediction/forecast-data/public/monitor.json`.
 

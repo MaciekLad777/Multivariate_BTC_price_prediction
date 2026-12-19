@@ -1,6 +1,8 @@
 # Power BI Forecast Monitor
 
-Open **BTC Forecast Monitor.pbip** in Power BI Desktop. Its Power Query parameter `ForecastJsonPath` points to the public GitHub forecast JSON export, loaded using the Web connector. Refresh with anonymous credentials. The model and report can be deployed to Power BI Service for independent scheduled refresh.
+[Open the live interactive report](https://app.powerbi.com/view?r=eyJrIjoiYTFiNDFmYmQtZjZkOS00MmUwLWJjYmItMzgwMDQzZmFiYWU0IiwidCI6IjU1MjViMTZiLTI0NTUtNDVhMy04YzhiLTVmYTE4NDcwMGJjYiJ9). The semantic model refreshes daily at 04:00 UTC in Power BI Service.
+
+Open **BTC Forecast Monitor.pbip** in Power BI Desktop. Its Power Query parameter `ForecastJsonPath` points to the public GitHub forecast JSON export, loaded using the Web connector. Refresh with anonymous credentials. The deployed report uses anonymous authentication for this public source and requires no on-premises gateway.
 
 The single page includes the latest forecast, archived issue-date forecasts, the reconstructed backtest, actual BTC USD price ranges, model evaluation and the historical consensus. The horizon filter switches between seven days, four weeks and three months. The adjacent heatmap shows the fraction of archived forecast bands covering each sampled price level.
 
