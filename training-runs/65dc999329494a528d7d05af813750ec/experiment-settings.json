@@ -1,0 +1,267 @@
+{
+  "candidates": [
+    {
+      "name": "benchmark",
+      "family": "baseline",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "linear-btc",
+      "family": "linear",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-btc",
+      "family": "trees",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-narrower",
+      "family": "trees",
+      "groups": [],
+      "lower_quantile": 0.2,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-shallow",
+      "family": "trees",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 7,
+      "min_samples_leaf": 65,
+      "learning_rate": 0.04,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-recent",
+      "family": "trees",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": 1095,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-all",
+      "family": "trees",
+      "groups": [
+        "alt",
+        "crypto",
+        "eth"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-only-alt",
+      "family": "trees",
+      "groups": [
+        "alt"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-only-crypto",
+      "family": "trees",
+      "groups": [
+        "crypto"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-only-eth",
+      "family": "trees",
+      "groups": [
+        "eth"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-without-alt",
+      "family": "trees",
+      "groups": [
+        "crypto",
+        "eth"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-without-crypto",
+      "family": "trees",
+      "groups": [
+        "alt",
+        "eth"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "trees-without-eth",
+      "family": "trees",
+      "groups": [
+        "alt",
+        "crypto"
+      ],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "gru-btc",
+      "family": "gru",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 14,
+      "gru_units": 16,
+      "gru_dropout": 0.1,
+      "gru_epochs": 5
+    },
+    {
+      "name": "gru-short",
+      "family": "gru",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 7,
+      "gru_units": 12,
+      "gru_dropout": 0.0,
+      "gru_epochs": 5
+    },
+    {
+      "name": "gru-long",
+      "family": "gru",
+      "groups": [],
+      "lower_quantile": 0.1,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 40,
+      "learning_rate": 0.06,
+      "history_days": null,
+      "gru_lookback": 21,
+      "gru_units": 24,
+      "gru_dropout": 0.2,
+      "gru_epochs": 5
+    }
+  ],
+  "validation_start": "2022-01-01",
+  "holdout_start": "2023-01-01",
+  "holdout_end": "2026-12-19",
+  "refit_days": 180,
+  "selection_quantile": 0.1,
+  "training_cutoff": "2026-12-19",
+  "source_sha256": {
+    "btc.csv": "084b3588b117fc0b1576ea1cfcb913c136a18cde9e9368179106ae2e503d2be1",
+    "eth.csv": "d7a6ac0c06d57e9a1b491a766ae49a68dced432c484af1993dccc3ad68077547",
+    "bnb.csv": "5b58887f8f6955256f3eddc7d3cb90703c9adee6ee6ef8d2d55cfe709823642f",
+    "bch.csv": "e6d2bc9a9f19dcb6a97d9d1be0c7253f4f13fcc7f911750b7662ba753b547e0f",
+    "doge.csv": "7210afb7d1622b1e59feebb2404dc8fae7da228f9e8d39d3828eee63f0f07cbc",
+    "avax.csv": "7b10a9248aa7cb18883cb0227dd3be0658dc1c15667de97eab30eb39594df41f"
+  },
+  "packages": {
+    "pandas": "2.3.3",
+    "numpy": "1.25.0",
+    "scikit-learn": "1.9.1",
+    "tensorflow": "2.16.2"
+  }
+}
