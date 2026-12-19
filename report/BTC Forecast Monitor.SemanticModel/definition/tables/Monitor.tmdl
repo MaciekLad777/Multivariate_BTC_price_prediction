@@ -1,0 +1,116 @@
+table Monitor
+	lineageTag: f5d3116d-3656-4545-9682-9501728be7af
+
+	measure 'Selected scale' = SELECTEDVALUE(Horizon[scale], "day")
+		lineageTag: 1c10cc13-5fbb-468d-aa95-cd01897f984b
+
+	measure 'Selected series' = SELECTEDVALUE(ForecastSource[series], "Backtest")
+		lineageTag: 07203e0e-15b6-4211-bc75-85ebc27e2f0f
+
+	measure 'Latest UTC' = CALCULATE(MAX(Forecasts[origin]), REMOVEFILTERS(Target), Forecasts[series] = "Live")
+		lineageTag: 13220215-1ed5-40ee-a5fa-8e4667cb064e
+
+	measure 'Archive UTC' = VAR K = [Selected series] RETURN SELECTEDVALUE(Edition[origin], CALCULATE(MAX(Forecasts[origin]), REMOVEFILTERS(Target), Forecasts[series] = K))
+		lineageTag: b9a66157-8722-49ef-a2b0-dcc9e208e27b
+
+	measure 'Live close' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR D = SELECTEDVALUE(Target[date]) RETURN IF(D >= O - SWITCH(S, "day", 21, "week", 85, 370) && D <= O, CALCULATE(MAX(Actuals[close_usd]), Actuals[scale] = S))
+		formatString: $#,0
+		lineageTag: bf24ba5c-35f4-44bc-a6ed-7a79b2bfe970
+
+	measure 'Archive close' = VAR S = [Selected scale] VAR O = [Archive UTC] VAR D = SELECTEDVALUE(Target[date]) VAR Span = SWITCH(S, "day", 21, "week", 85, 370) RETURN IF(D >= O - Span && ( D < O || NOT ISBLANK([Archive midpoint]) ), CALCULATE(MAX(Actuals[close_usd]), Actuals[scale] = S))
+		formatString: $#,0
+		lineageTag: c9e82c1c-c25e-4997-b8e9-5c1455aa8504
+
+	measure 'Archive actual low' = VAR S = [Selected scale] VAR O = [Archive UTC] VAR D = SELECTEDVALUE(Target[date]) VAR Span = SWITCH(S, "day", 21, "week", 85, 370) RETURN IF(D >= O - Span && ( D < O || NOT ISBLANK([Archive midpoint]) ), CALCULATE(MAX(Actuals[lower_usd]), Actuals[scale] = S))
+		formatString: $#,0
+		lineageTag: 743e4b5f-59d7-4787-bf88-91765c41cbc0
+
+	measure 'Archive actual high' = VAR S = [Selected scale] VAR O = [Archive UTC] VAR D = SELECTEDVALUE(Target[date]) VAR Span = SWITCH(S, "day", 21, "week", 85, 370) RETURN IF(D >= O - Span && ( D < O || NOT ISBLANK([Archive midpoint]) ), CALCULATE(MAX(Actuals[upper_usd]), Actuals[scale] = S))
+		formatString: $#,0
+		lineageTag: d3cde9df-50ed-4161-b557-34d557fd86cb
+
+	measure 'Live anchor' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR LastClose = CALCULATE(MAX(Actuals[target_start]), REMOVEFILTERS(Target), Actuals[scale] = S, Actuals[target_end] <= O) RETURN IF(SELECTEDVALUE(Target[date]) = LastClose, [Live close], [Live midpoint])
+		formatString: $#,0
+		lineageTag: 596c05fe-8d85-46fc-813c-d272abfe7864
+
+	measure 'Archive anchor' = VAR S = [Selected scale] VAR O = [Archive UTC] VAR LastClose = CALCULATE(MAX(Actuals[target_start]), REMOVEFILTERS(Target), Actuals[scale] = S, Actuals[target_end] <= O) RETURN IF(SELECTEDVALUE(Target[date]) = LastClose, [Archive close], [Archive midpoint])
+		formatString: $#,0
+		lineageTag: 3cc8fae3-41d6-4137-8060-80ddda38c892
+
+	measure 'History visible' = VAR S = [Selected scale] VAR K = [Selected series] VAR D = SELECTEDVALUE(Target[date]) VAR LatestActual = CALCULATE(MAX(Actuals[target_start]), REMOVEFILTERS(Target), Actuals[scale] = S) VAR LatestScored = CALCULATE(MAX(Forecasts[target_start]), REMOVEFILTERS(Target), Forecasts[series] = K, Forecasts[scale] = S, Forecasts[target_start] <= LatestActual) VAR Span = SWITCH(S, "day", 42, "week", 168, 540) RETURN IF(NOT ISBLANK(D) && NOT ISBLANK(LatestScored) && D <= LatestScored && (SELECTEDVALUE('Window'[scope]) = "Full history" || D >= LatestScored - Span), 1)
+		lineageTag: 405344b5-e91a-4def-b8b6-8e75b3babe1c
+
+	measure 'Historical close' = VAR S = [Selected scale] RETURN IF([History visible] = 1 && [Edition count] > 0, CALCULATE(MAX(Actuals[close_usd]), Actuals[scale] = S))
+		formatString: $#,0
+		lineageTag: 157e9724-c6c7-423d-b36a-652a192a4725
+
+	measure 'Consensus midpoint' = IF([History visible] = 1, [Raw consensus])
+		formatString: $#,0
+		lineageTag: 211e50ae-3c9d-4b16-9814-d2376900a526
+
+	measure 'Raw consensus' = VAR S = [Selected scale] VAR K = [Selected series] RETURN CALCULATE(MEDIAN(Forecasts[midpoint_usd]), Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead])))
+		lineageTag: 739a05d5-8921-46ca-9a60-516b5af5a2f1
+
+	measure 'Edition count' = VAR S = [Selected scale] VAR K = [Selected series] RETURN CALCULATE(DISTINCTCOUNT(Forecasts[origin]), Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead])))
+		formatString: 0
+		lineageTag: 3496607e-1f70-4f01-a4a6-26085a3c1a9b
+
+	measure Agreement = VAR S = [Selected scale] VAR K = [Selected series] VAR P = SELECTEDVALUE(PriceLevel[price]) VAR N = [Edition count] VAR Covered = CALCULATE(DISTINCTCOUNT(Forecasts[origin]), Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead])), Forecasts[lower_usd] <= P, Forecasts[upper_usd] >= P) RETURN IF([History visible] = 1 && N > 0 && Covered > 0, DIVIDE(Covered, N))
+		formatString: 0%
+		lineageTag: d08cf2af-bae4-458a-8e2f-e9ccfb4e4226
+
+	measure 'Agreement color' = VAR A = [Agreement] RETURN SWITCH(TRUE(), ISBLANK(A), "#FFFFFF", A >= 0.8, "#F59A26", A >= 0.6, "#F7B04F", A >= 0.4, "#F9C782", A >= 0.2, "#FBE0B6", "#FFF0DB")
+		lineageTag: d69ccd5a-a591-4fb5-a1cf-a9d54a7e2ebe
+
+	measure 'Holdout loss' = VAR S = [Selected scale] RETURN CALCULATE(AVERAGE(Metrics[relative_pinball_low]) + AVERAGE(Metrics[relative_pinball_high]), Metrics[scale] = S, Metrics[split] = "holdout")
+		formatString: 0.0000
+		lineageTag: e31d78c8-e79a-422d-8cbd-b28b0458dea9
+
+	measure 'Holdout coverage' = VAR S = [Selected scale] RETURN CALCULATE(AVERAGE(Metrics[full_coverage]), Metrics[scale] = S, Metrics[split] = "holdout")
+		formatString: 0.0%
+		lineageTag: abd89183-7dd4-4040-b581-38368eea7a67
+
+	measure 'Holdout width' = VAR S = [Selected scale] RETURN CALCULATE(AVERAGE(Metrics[relative_width]), Metrics[scale] = S, Metrics[split] = "holdout")
+		formatString: 0.0%
+		lineageTag: 677d0e15-5066-4657-bfdc-797d0a879609
+
+	measure 'Live low' = VAR S = [Selected scale] VAR K = "Live" VAR O = [Latest UTC] RETURN CALCULATE(AVERAGE(Forecasts[lower_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: c21a7866-ad38-48ea-a28b-f3bf2506cc7d
+
+	measure 'Live high' = VAR S = [Selected scale] VAR K = "Live" VAR O = [Latest UTC] RETURN CALCULATE(AVERAGE(Forecasts[upper_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: 4df6f752-c058-41cc-88ca-5010ac9e1e4c
+
+	measure 'Live midpoint' = VAR S = [Selected scale] VAR K = "Live" VAR O = [Latest UTC] RETURN CALCULATE(AVERAGE(Forecasts[midpoint_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: aa1e73fe-b8d3-41ca-8db5-cf85bccd5041
+
+	measure 'Live issue label' = FORMAT([Latest UTC], "yyyy-MM-dd")
+		lineageTag: bb926926-02e6-4dbb-88cd-d26e8b16a0ec
+
+	measure 'Archive low' = VAR S = [Selected scale] VAR K = [Selected series] VAR O = [Archive UTC] RETURN CALCULATE(AVERAGE(Forecasts[lower_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: f4d58e33-cc7e-47a9-84cd-02cd32c31a76
+
+	measure 'Archive high' = VAR S = [Selected scale] VAR K = [Selected series] VAR O = [Archive UTC] RETURN CALCULATE(AVERAGE(Forecasts[upper_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: 9dfaf536-b0b3-4482-814c-4c16447e554d
+
+	measure 'Archive midpoint' = VAR S = [Selected scale] VAR K = [Selected series] VAR O = [Archive UTC] RETURN CALCULATE(AVERAGE(Forecasts[midpoint_usd]), Forecasts[scale] = S, Forecasts[series] = K, Forecasts[origin] = O)
+		formatString: $#,0
+		lineageTag: d7bd83c8-f65e-44af-9304-4092f5a26a8a
+
+	measure 'Archive issue label' = FORMAT([Archive UTC], "yyyy-MM-dd")
+		lineageTag: ad5ea218-9e1c-475c-916b-226c9dad0573
+
+	column id
+		dataType: int64
+		lineageTag: a136fa18-9b98-4d3a-8a6d-6da7d6b747c8
+		summarizeBy: none
+		sourceColumn: id
+
+	partition Monitor = m
+		mode: import
+		source = #table(type table [id=Int64.Type], {{1}})
+

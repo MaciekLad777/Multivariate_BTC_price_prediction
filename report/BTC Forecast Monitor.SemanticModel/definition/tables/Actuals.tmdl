@@ -1,0 +1,54 @@
+table Actuals
+	lineageTag: c6759f5f-3784-4cfd-b5c4-08601f9a2a84
+
+	column scale
+		dataType: string
+		lineageTag: 5555476d-6580-4f68-8ce5-de010c215f2f
+		summarizeBy: none
+		sourceColumn: scale
+
+	column target_start
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 6ca082bd-e2a6-4ebe-8e2c-11acfd19c81d
+		summarizeBy: none
+		sourceColumn: target_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target_end
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 602dfeac-2deb-4a7f-8f28-ec6a80587138
+		summarizeBy: none
+		sourceColumn: target_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lower_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3af77b8b-0538-4e36-9d8c-e6a313ed45c7
+		summarizeBy: none
+		sourceColumn: lower_usd
+
+	column upper_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: caf12dd0-ef33-4d6c-9626-92b43152cb5c
+		summarizeBy: none
+		sourceColumn: upper_usd
+
+	column close_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3922bcf1-b211-4a81-8e03-c1a7ee79a11a
+		summarizeBy: none
+		sourceColumn: close_usd
+
+	partition Actuals = m
+		mode: import
+		source = Table.TransformColumnTypes(Table.FromRecords(BTCExport[actuals]), {{"scale", type text}, {"target_start", type date}, {"target_end", type date}, {"lower_usd", type number}, {"upper_usd", type number}, {"close_usd", type number}}, "en-US")
+
+	annotation PBI_ResultType = Table
+

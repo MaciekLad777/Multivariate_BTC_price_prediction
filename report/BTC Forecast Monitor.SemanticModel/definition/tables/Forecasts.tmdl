@@ -1,0 +1,107 @@
+table Forecasts
+	lineageTag: 77b1abd8-eb4a-44e3-be1e-b514d30f1b63
+
+	column kind
+		dataType: string
+		lineageTag: f72fe51c-ee89-4e46-be27-b332376b20e8
+		summarizeBy: none
+		sourceColumn: kind
+
+	column origin
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: aa1105f2-b8b8-4f97-9436-10ea0659b53f
+		summarizeBy: none
+		sourceColumn: origin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column scale
+		dataType: string
+		lineageTag: 0dfddfc2-386a-413c-b437-fd2c8b761572
+		summarizeBy: none
+		sourceColumn: scale
+
+	column lead
+		dataType: int64
+		lineageTag: 1d4581e0-ea4a-4978-929c-3da8ff8ccd7b
+		summarizeBy: none
+		sourceColumn: lead
+
+	column target_start
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 2edadd66-7ac7-4edf-b1f7-7587352663cb
+		summarizeBy: none
+		sourceColumn: target_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target_end
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: d457b3c1-bfef-4217-8b4f-d4d9aa88ab27
+		summarizeBy: none
+		sourceColumn: target_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lower_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ab773359-858f-4827-a0e6-e73964c0b28e
+		summarizeBy: none
+		sourceColumn: lower_usd
+
+	column upper_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a65a625f-9ac2-40ab-beb5-a0845bd802d9
+		summarizeBy: none
+		sourceColumn: upper_usd
+
+	column midpoint_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b2456387-1a1b-4bb1-8846-f5c33edb8794
+		summarizeBy: none
+		sourceColumn: midpoint_usd
+
+	column model_version
+		dataType: string
+		lineageTag: d56c6c2d-6484-4b00-8f78-4a6986f43413
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column trained_as_of
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: a0777cc0-a701-4dd1-9458-fe337d43c751
+		summarizeBy: none
+		sourceColumn: trained_as_of
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column recorded_at
+		dataType: string
+		lineageTag: 54d99fdc-aa17-4bb8-a171-ec3b85bc5a7a
+		summarizeBy: none
+		sourceColumn: recorded_at
+
+	column series
+		dataType: string
+		lineageTag: a4ca5c85-5387-4fb2-9256-32d49a451f3f
+		summarizeBy: none
+		sourceColumn: series
+
+	partition Forecasts = m
+		mode: import
+		source =
+				let
+				    Raw = Table.TransformColumnTypes(Table.FromRecords(BTCExport[forecasts]), {{"kind", type text}, {"origin", type date}, {"scale", type text}, {"lead", Int64.Type}, {"target_start", type date}, {"target_end", type date}, {"lower_usd", type number}, {"upper_usd", type number}, {"midpoint_usd", type number}, {"model_version", type text}, {"trained_as_of", type date}, {"recorded_at", type text}}, "en-US"),
+				    Labeled = Table.AddColumn(Raw, "series", each if [kind] = "backtest" and Text.StartsWith([model_version], "benchmark:") then "Benchmark" else if [kind] = "backtest" then "Backtest" else Text.Proper([kind]), type text)
+				in
+				    Table.TransformColumns(Labeled, {{"series", each if _ = null then "" else _, type text}})
+
+	annotation PBI_ResultType = Table
+

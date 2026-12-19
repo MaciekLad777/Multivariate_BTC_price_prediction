@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8bfed77600255541a3d8",
+  "position": {
+    "x": 24,
+    "y": 10,
+    "z": 0,
+    "height": 63,
+    "width": 1392,
+    "tabOrder": 1024
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "BTC / USD  |  Forecast Monitor",
+                    "textStyle": {
+                      "fontSize": "28pt",
+                      "color": "#152844",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

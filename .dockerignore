@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!pyproject.toml
+!src/
+!src/**
+**/__pycache__/
+!deploy/
+!deploy/requirements-linux-amd64.txt

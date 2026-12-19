@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "btc-forecast-monitor"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "joblib==1.6.0",
+  "numpy==1.25.0",
+  "pandas==2.3.3",
+  "requests==2.34.2",
+  "scikit-learn==1.9.1",
+  "scipy==1.11.4",
+]
+
+[project.optional-dependencies]
+gru = ["tensorflow==2.16.2"]
+test = ["pytest>=8,<9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

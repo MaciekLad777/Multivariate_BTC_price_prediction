@@ -1,0 +1,19 @@
+table Horizon
+	lineageTag: aa7f0640-beb2-4b78-9459-6f88063c87c9
+
+	column label
+		dataType: string
+		lineageTag: 475cf040-10a2-4ec1-867b-25f39c345a63
+		summarizeBy: none
+		sourceColumn: label
+
+	column scale
+		dataType: string
+		lineageTag: 38bd16df-cd91-4e52-8022-56c87290f107
+		summarizeBy: none
+		sourceColumn: scale
+
+	partition Horizon = m
+		mode: import
+		source = #table(type table [label=text, scale=text], {{"7 days","day"},{"4 weeks","week"},{"3 months","month"}})
+

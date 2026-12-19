@@ -1,0 +1,13 @@
+expression ForecastJsonPath = "https://raw.githubusercontent.com/MaciekLad777/Multivariate_BTC_price_prediction/forecast-data/public/monitor.json" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a1c83726-625f-46c1-926f-2c2f709cf73b
+
+	annotation PBI_ResultType = Text
+
+expression BTCExport =
+		let
+		    Raw = Json.Document(Web.Contents(ForecastJsonPath)),
+		    Checked = if Raw[schema_version] = 1 and Raw[currency] = "USD" and Raw[timezone] = "UTC" then Raw else error "Unsupported BTC Forecast Monitor export"
+		in
+		    Checked
+	lineageTag: b0844233-1f3b-4f4e-8978-7e0610f9ad64
+

@@ -1,0 +1,13 @@
+table Lead
+	lineageTag: 64a4ab74-ecbe-4e7e-a138-c2a305339f99
+
+	column lead
+		dataType: int64
+		lineageTag: f388ad36-65df-4e0e-bb4e-09415e0f7e7e
+		summarizeBy: none
+		sourceColumn: lead
+
+	partition Lead = m
+		mode: import
+		source = #table(type table [lead=Int64.Type], List.Transform({1..7}, each {_}))
+

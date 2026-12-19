@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f399f5fc9b6150399a42",
+  "position": {
+    "x": 24,
+    "y": 945,
+    "z": 0,
+    "height": 48,
+    "width": 1392,
+    "tabOrder": 94524
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "UTC periods  •  Band midpoint = (low + high) / 2  •  Consensus = median of issue midpoints  •  Darker cells mean more forecasts cover that price  •  Backtest = reconstructed history",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#354960",
+                      "fontWeight": "normal",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

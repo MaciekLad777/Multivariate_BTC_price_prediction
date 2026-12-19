@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 618.38305001469348,
+            "y": -16.985110779600333
+          },
+          "nodeIndex": "Actuals",
+          "nodeLineageTag": "c6759f5f-3784-4cfd-b5c4-08601f9a2a84",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852.38305001469348,
+            "y": 123
+          },
+          "nodeIndex": "Edition",
+          "nodeLineageTag": "a3bfd7d2-1f34-44c4-b0d3-430ad8bd5a4a",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -25
+          },
+          "nodeIndex": "Forecasts",
+          "nodeLineageTag": "77b1abd8-eb4a-44e3-be1e-b514d30f1b63",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3830500146935,
+            "y": 123
+          },
+          "nodeIndex": "ForecastSource",
+          "nodeLineageTag": "88a4b8f5-e64b-445b-8162-54969af2bb38",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3830500146935,
+            "y": 111
+          },
+          "nodeIndex": "Horizon",
+          "nodeLineageTag": "aa7f0640-beb2-4b78-9459-6f88063c87c9",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3830500146935,
+            "y": 123
+          },
+          "nodeIndex": "Lead",
+          "nodeLineageTag": "64a4ab74-ecbe-4e7e-a138-c2a305339f99",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988.3830500146935,
+            "y": 25
+          },
+          "nodeIndex": "Metrics",
+          "nodeLineageTag": "a4e658b7-8541-4067-9bdd-88e7ac707009",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272.3830500146933,
+            "y": 25
+          },
+          "nodeIndex": "Monitor",
+          "nodeLineageTag": "f5d3116d-3656-4545-9682-9501728be7af",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556.3830500146933,
+            "y": 123
+          },
+          "nodeIndex": "PriceLevel",
+          "nodeLineageTag": "cfcc6da2-80fe-40d7-9c98-4a87a3a6cc06",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20156119318506,
+            "y": 75.859587180246933
+          },
+          "nodeIndex": "Target",
+          "nodeLineageTag": "d9b1060e-7a52-4c8c-a2df-e237b30196b8",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840.3830500146933,
+            "y": 123
+          },
+          "nodeIndex": "Window",
+          "nodeLineageTag": "f868d5fc-a255-4ed6-8d35-4e2dd9d24665",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Wszystkie tabele",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Wszystkie tabele",
+  "defaultDiagram": "Wszystkie tabele"
+}

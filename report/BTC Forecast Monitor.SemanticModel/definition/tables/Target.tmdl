@@ -1,0 +1,16 @@
+table Target
+	lineageTag: d9b1060e-7a52-4c8c-a2df-e237b30196b8
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: ce83fefd-1b6a-458d-a037-fe305d0a6f2b
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Target = m
+		mode: import
+		source = Table.Distinct(Table.RenameColumns(Table.Combine({Table.SelectColumns(Forecasts, {"target_start"}), Table.SelectColumns(Actuals, {"target_start"})}), {{"target_start", "date"}}))
+

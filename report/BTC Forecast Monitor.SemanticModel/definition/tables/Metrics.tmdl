@@ -1,0 +1,79 @@
+table Metrics
+	lineageTag: a4e658b7-8541-4067-9bdd-88e7ac707009
+
+	column lead
+		dataType: int64
+		lineageTag: 4595ad95-a509-44e2-b961-337cf3f72262
+		summarizeBy: none
+		sourceColumn: lead
+
+	column mae_low_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c88959c3-91c6-40f1-a2cf-347b83935b11
+		summarizeBy: none
+		sourceColumn: mae_low_usd
+
+	column mae_high_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 44203f07-e59e-4f2a-9df0-837e2ecab69f
+		summarizeBy: none
+		sourceColumn: mae_high_usd
+
+	column relative_pinball_low
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8e44121e-5581-4dfe-9a4a-2546b5c53a4f
+		summarizeBy: none
+		sourceColumn: relative_pinball_low
+
+	column relative_pinball_high
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f1ee991f-fbe7-4064-bdbd-f201cc3de6b1
+		summarizeBy: none
+		sourceColumn: relative_pinball_high
+
+	column full_coverage
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 181062a1-d159-4fdf-b1a3-2ceb8910bc99
+		summarizeBy: none
+		sourceColumn: full_coverage
+
+	column relative_width
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c24aee10-1fc7-4f2b-abaa-5a452d028d2b
+		summarizeBy: none
+		sourceColumn: relative_width
+
+	column n
+		dataType: int64
+		lineageTag: b01b3336-9595-42ea-a3e4-27ba9fac4678
+		summarizeBy: none
+		sourceColumn: n
+
+	column split
+		dataType: string
+		lineageTag: bac734d2-58b9-4556-9e52-0286f7ab3ab1
+		summarizeBy: none
+		sourceColumn: split
+
+	column scale
+		dataType: string
+		lineageTag: a3fc8b4d-dfbf-41d7-8193-2ab778145ddb
+		summarizeBy: none
+		sourceColumn: scale
+
+	column experiment
+		dataType: string
+		lineageTag: 6058621d-ead2-4481-ba32-dc23be72a8fc
+		summarizeBy: none
+		sourceColumn: experiment
+
+	partition Metrics = m
+		mode: import
+		source = Table.TransformColumnTypes(Table.FromRecords(BTCExport[metrics]), {{"lead", Int64.Type}, {"mae_low_usd", type number}, {"mae_high_usd", type number}, {"relative_pinball_low", type number}, {"relative_pinball_high", type number}, {"full_coverage", type number}, {"relative_width", type number}, {"n", Int64.Type}, {"split", type text}, {"scale", type text}, {"experiment", type text}}, "en-US")
+

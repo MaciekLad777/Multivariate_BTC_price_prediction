@@ -1,0 +1,3 @@
+# Host-local time should be UTC. Install as the deployment account.
+# Keep daily and training jobs serialized because they share the same state.
+35 1 * * * flock -n /opt/btc-monitor/.run.lock docker compose --project-directory /opt/btc-monitor run --rm monitor daily >> /opt/btc-monitor/monitor.log 2>&1

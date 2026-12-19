@@ -1,0 +1,16 @@
+table Edition
+	lineageTag: a3bfd7d2-1f34-44c4-b0d3-430ad8bd5a4a
+
+	column origin
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 424a44d8-e157-45fb-9d16-c8ef649a5f19
+		summarizeBy: none
+		sourceColumn: origin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Edition = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(Forecasts, {"origin"}))
+

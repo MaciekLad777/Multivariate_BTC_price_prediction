@@ -1,0 +1,13 @@
+table PriceLevel
+	lineageTag: cfcc6da2-80fe-40d7-9c98-4a87a3a6cc06
+
+	column price
+		dataType: int64
+		lineageTag: 87a3b0d3-f41d-40b5-9858-1408779e85b1
+		summarizeBy: none
+		sourceColumn: price
+
+	partition PriceLevel = m
+		mode: import
+		source = #table(type table [price=Int64.Type], List.Transform({0..120}, each {_ * 2500}))
+

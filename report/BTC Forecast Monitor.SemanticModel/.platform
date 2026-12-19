@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "BTC Forecast Monitor"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fa54dda4-4861-5d1f-8220-eb5bb34a3c93"
+  }
+}

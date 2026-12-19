@@ -1,0 +1,13 @@
+table Window
+	lineageTag: f868d5fc-a255-4ed6-8d35-4e2dd9d24665
+
+	column scope
+		dataType: string
+		lineageTag: a52c0c28-5380-47fc-85ea-57156d0ba908
+		summarizeBy: none
+		sourceColumn: scope
+
+	partition Window = m
+		mode: import
+		source = #table(type table [scope=text], {{"Recent periods"},{"Full history"}})
+

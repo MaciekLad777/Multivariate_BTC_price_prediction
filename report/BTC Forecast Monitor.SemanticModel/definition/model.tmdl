@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["Forecasts","Actuals","Metrics","Horizon","ForecastSource","Edition","Lead","Window","Target","PriceLevel","Monitor","ForecastJsonPath","BTCExport"]
+
+ref table Forecasts
+ref table Actuals
+ref table Metrics
+ref table Horizon
+ref table ForecastSource
+ref table Edition
+ref table Lead
+ref table Window
+ref table Target
+ref table PriceLevel
+ref table Monitor
+
+ref cultureInfo en-US
+

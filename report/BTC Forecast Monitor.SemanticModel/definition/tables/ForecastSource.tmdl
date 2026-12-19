@@ -1,0 +1,13 @@
+table ForecastSource
+	lineageTag: 88a4b8f5-e64b-445b-8162-54969af2bb38
+
+	column series
+		dataType: string
+		lineageTag: dff9232d-416d-443f-aec0-225381de0fee
+		summarizeBy: none
+		sourceColumn: series
+
+	partition ForecastSource = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(Forecasts, {"series"}))
+

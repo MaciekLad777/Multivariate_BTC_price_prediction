@@ -1,0 +1,8 @@
+relationship faacf81d-db74-5a0d-9172-40af449d36fb
+	fromColumn: Forecasts.target_start
+	toColumn: Target.date
+
+relationship 620a5b14-64b2-5ca4-906b-375ab729e277
+	fromColumn: Actuals.target_start
+	toColumn: Target.date
+

@@ -1,0 +1,8 @@
+services:
+  monitor:
+    platform: linux/amd64
+    build: .
+    volumes:
+      - monitor-state:/state
+volumes:
+  monitor-state:
