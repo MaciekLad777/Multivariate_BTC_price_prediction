@@ -97,3 +97,26 @@ def test_daily_refresh_only_uses_selected_model_groups(tmp_path, monkeypatch):
         monkeypatch.setattr(cli, name, unused)
     cli.refresh(tmp_path, date(2026, 12, 19), True, {"eth", "alt"})
     assert requested == ["BTC-USD", "ETH-USD", "alt"]
+
+
+def test_export_exposes_winning_benchmark_as_selected_backtest(tmp_path):
+    from contextlib import closing
+    from btc_monitor.archive import database
+
+    archive = tmp_path / "archive.sqlite3"
+    with closing(database(archive)) as conn, conn:
+        for scale in ("day", "week"):
+            conn.execute("INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                         ("backtest", "2025-01-01", scale, 1, "2025-01-02", "2025-01-03",
+                          100, 110, "benchmark:hash", "2024-12-01", "2025-01-01"))
+    metrics = tmp_path / "metrics.csv"
+    pd.DataFrame([{"split": "holdout", "scale": "day", "experiment": "benchmark"},
+                  {"split": "holdout", "scale": "week", "experiment": "benchmark"},
+                  {"split": "holdout", "scale": "week", "experiment": "linear-btc"}]).to_csv(metrics, index=False)
+    output = tmp_path / "monitor.json"
+    export_json(archive, output, metrics)
+    rows = json.loads(output.read_text())["forecasts"]
+    assert {(row["scale"], row["model_version"]) for row in rows} == {
+        ("day", "benchmark:hash"), ("day", "selected-benchmark:hash"), ("week", "benchmark:hash")}
+    with closing(database(archive)) as conn:
+        assert conn.execute("SELECT count(*) FROM forecasts").fetchone()[0] == 2

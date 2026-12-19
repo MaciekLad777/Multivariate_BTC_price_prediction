@@ -100,6 +100,21 @@ def export_json(archive: Path, output: Path, results: Path | None = None) -> Non
         actuals = [dict(row) for row in conn.execute("SELECT * FROM actuals ORDER BY target_start, scale")]
     latest_origin = max((row["origin"] for row in forecasts if row["kind"] == "live"), default=None)
     metrics = [] if results is None else json.loads(pd.read_csv(results).to_json(orient="records"))
+    # The report offers distinct selected-model and benchmark views. When the
+    # benchmark itself wins selection, expose those same holdout forecasts in
+    # both views without duplicating rows in the canonical SQLite archive.
+    holdout_models = {}
+    for metric in metrics:
+        if metric["split"] == "holdout":
+            holdout_models.setdefault(metric["scale"], set()).add(metric["experiment"])
+    selected_benchmark = [
+        dict(row, model_version="selected-" + row["model_version"])
+        for row in forecasts
+        if row["kind"] == "backtest"
+        and row["model_version"].startswith("benchmark:")
+        and holdout_models.get(row["scale"]) == {"benchmark"}
+    ]
+    forecasts.extend(selected_benchmark)
     body = {"schema_version": 1, "currency": "USD", "timezone": "UTC", "latest_origin": latest_origin,
             "forecasts": forecasts, "actuals": actuals, "metrics": metrics}
     output.parent.mkdir(parents=True, exist_ok=True)
