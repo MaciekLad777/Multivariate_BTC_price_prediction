@@ -10,7 +10,7 @@ table Monitor
 	measure 'Latest UTC' = CALCULATE(MAX(Forecasts[origin]), REMOVEFILTERS(Target), Forecasts[series] = "Live")
 		lineageTag: 13220215-1ed5-40ee-a5fa-8e4667cb064e
 
-	measure 'Archive UTC' = VAR K = [Selected series] RETURN SELECTEDVALUE(Edition[origin], CALCULATE(MAX(Forecasts[origin]), REMOVEFILTERS(Target), Forecasts[series] = K))
+	measure 'Archive UTC' = VAR K = [Selected series] VAR S = [Selected scale] RETURN SELECTEDVALUE(Edition[origin], CALCULATE(MAX(Forecasts[origin]), REMOVEFILTERS(Target), Forecasts[series] = K, Forecasts[scale] = S))
 		lineageTag: b9a66157-8722-49ef-a2b0-dcc9e208e27b
 
 	measure 'Live close' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR D = SELECTEDVALUE(Target[date]) RETURN IF(D >= O - SWITCH(S, "day", 21, "week", 85, 370) && D <= O, CALCULATE(MAX(Actuals[close_usd]), Actuals[scale] = S))
