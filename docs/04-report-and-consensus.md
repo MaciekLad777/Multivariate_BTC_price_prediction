@@ -70,6 +70,43 @@ The `Agreement` DAX measure implements distinct issue-date counts with the selec
 
 The source selector distinguishes reconstructed backtest editions, preserved live forecasts and the empirical range benchmark. The archive source is explicitly labeled because reconstruction evaluates the selected procedure on older data. It does not establish that the models had been deployed at that time. The historical chart is an overview of forecast tracking, while the issue-date view demonstrates how a particular forecast performed. As live history grows, the same source/lead/edition selectors enable prospective comparison of issued forecasts with actuals.
 
+## Model performance and live outlook
+
+![Daily model outlook and historical forecast metrics](figures/power-bi-kpi-detail.png)
+
+The first two rows distinguish live horizon forecasts from retrospective evaluation. Each forecast is scored only when its exact target period has a realized close. Four hidden calculated columns join actual close, low and high on `(scale, target_start, target_end)` and the issue reference close on the completed UTC day ending at the forecast origin. This preserves the information available when the forecast was issued and prevents scoring incomplete periods.
+
+| KPI | Definition and rationale |
+|---|---|
+| Directional accuracy | Fraction of eligible predictions for which the sign of forecast close minus issue reference close matches the sign of realized close minus issue reference close. Measures direction relative to the issue date, rather than balanced step-direction accuracy used in the model experiments |
+| Close MAE | Mean absolute closing price error in USD |
+| Close MAPE | Mean absolute closing price error divided by realized close, making horizons comparable |
+| Full range coverage | Fraction of complete target periods whose realized low and high both lie within the predicted band |
+| Completed forecasts | Number of realized forecast rows in the selected horizon, lead and source |
+| Rolling performance | Trailing 90, 180 or 365 calendar days for daily, weekly or monthly targets respectively. Directional hit rate and full range coverage are evaluated over the trailing target-start-date window |
+| Expected return | Latest terminal forecast close divided by issue reference close, minus one |
+| Potential upside / downside | Maximum positive upper-band excursion and negative lower-band excursion across the selected live horizon, expressed as nonnegative magnitudes relative to the issue reference close |
+| Upside / downside | Potential upside divided by potential downside, blank when denominator is zero |
+| Live forecast agreement | Fraction of overlapping targets issued in the prior seven days for which the direction relative to the latest reference close agrees with the latest forecast for that target |
+| Live agreement sample | Number of prior forecast-target comparisons used by the agreement metric |
+| Live market outlook | Bullish or bearish only if terminal expected return exceeds the greater of 1% and terminal-lead historical MAPE, historical terminal-lead accuracy exceeds 50%, and agreement is at least 60%. Otherwise neutral, or pending if necessary inputs are absent. These are transparent heuristic thresholds for interpreting model output, not a calibrated trading strategy |
+
+Live indicators always use the latest live issue and the selected horizon. Historical metrics follow the selected forecast source and lead. The archive issue date controls the issue-specific comparison rather than the live decision cards. Metrics are recalculated as new forecast editions and observed periods arrive via the scheduled refresh.
+
+### Verified snapshot (20 December 2026 UTC)
+
+| Horizon | Directional accuracy | MAE | MAPE | Full range coverage | Completed forecasts | Expected return | Agreement | Outlook |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 7 days | 51.66% | $2,310.58 | 3.54% | 84.51% | 10,115 | +1.63% | 0% (6 comparisons) | Neutral |
+| 4 weeks | 57.03% | $5,403.55 | 8.32% | 80.20% | 5,706 | -0.26% | 75% (4 comparisons) | Neutral |
+| 3 months | 59.89% | $11,232.50 | 17.00% | 80.69% | 4,111 | -5.11% | 100% (3 comparisons) | Neutral |
+
+Results were queried in the updated Power BI Service semantic model and matched independent Python calculations from the public forecast export, including all three rolling windows. The published page was visually reviewed and all three horizon selections were exercised. The latest refresh completed successfully and the daily 04:00 UTC schedule remains enabled. Early rolling values have fewer observations, overlapping forecasts are correlated, and a high agreement value with a small sample does not establish predictive confidence. The outlook is a model-based interpretation, without an assertion of trading profitability.
+
+| 7-day horizon | 4-week horizon |
+|---|---|
+| ![Daily dashboard](figures/power-bi-daily.png) | ![Weekly dashboard](figures/power-bi-weekly.png) |
+
 ## Verification
 
 The published report was refreshed after the movement-model deployment. The daily and monthly views display the Ridge model name, the weekly view displays the logistic model name, and the historical issue selector can select January 1, 2023. The model definitions and report visuals were validated locally and the actual rendered report was verified in Power BI Service and the existing public link. [Published report](https://app.powerbi.com/view?r=eyJrIjoiYTFiNDFmYmQtZjZkOS00MmUwLWJjYmItMzgwMDQzZmFiYWU0IiwidCI6IjU1MjViMTZiLTI0NTUtNDVhMy04YzhiLTVmYTE4NDcwMGJjYiJ9).

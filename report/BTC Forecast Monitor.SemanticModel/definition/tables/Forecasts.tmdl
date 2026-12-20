@@ -94,6 +94,34 @@ table Forecasts
 		summarizeBy: none
 		sourceColumn: series
 
+	/// Completed daily close immediately before the UTC forecast issue.
+	column 'Issue reference close' = LOOKUPVALUE(Actuals[close_usd], Actuals[scale], "day", Actuals[target_end], Forecasts[origin])
+		dataType: double
+		isHidden
+		lineageTag: c8735d4a-a9b2-4075-b8a5-f73de9b0dc09
+		summarizeBy: none
+
+	/// Realized price of the exact completed target period.
+	column 'Realized close' = LOOKUPVALUE(Actuals[close_usd], Actuals[scale], Forecasts[scale], Actuals[target_start], Forecasts[target_start], Actuals[target_end], Forecasts[target_end])
+		dataType: double
+		isHidden
+		lineageTag: 3def59c5-8fde-44dc-a4c1-70b230b37047
+		summarizeBy: none
+
+	/// Realized price of the exact completed target period.
+	column 'Realized lower' = LOOKUPVALUE(Actuals[lower_usd], Actuals[scale], Forecasts[scale], Actuals[target_start], Forecasts[target_start], Actuals[target_end], Forecasts[target_end])
+		dataType: double
+		isHidden
+		lineageTag: 18d9129f-2ddf-48a1-b336-1e77a57f23e3
+		summarizeBy: none
+
+	/// Realized price of the exact completed target period.
+	column 'Realized upper' = LOOKUPVALUE(Actuals[upper_usd], Actuals[scale], Forecasts[scale], Actuals[target_start], Forecasts[target_start], Actuals[target_end], Forecasts[target_end])
+		dataType: double
+		isHidden
+		lineageTag: 130c0fd5-f18e-42e7-9820-daf98979fcdf
+		summarizeBy: none
+
 	partition Forecasts = m
 		mode: import
 		source =

@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "0c211c2bc888598fb694",
   "displayName": "Forecast Monitor",
-  "displayOption": "FitToPage",
-  "height": 1000,
+  "displayOption": "FitToWidth",
+  "height": 1450,
   "width": 1440,
   "objects": {
     "background": [

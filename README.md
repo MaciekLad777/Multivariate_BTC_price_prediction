@@ -6,6 +6,8 @@
 
 An independent data science project investigating whether market and technical indicators can predict Bitcoin closing-price movements and price ranges. The project follows the full analytical lifecycle, from acquiring and validating cryptocurrency OHLCV data through exploratory analysis, feature engineering, model comparison, chronological backtesting, production inference and interactive reporting.
 
+![Live model outlook and historical accuracy KPIs](docs/figures/power-bi-kpi-detail.png)
+
 ![Published monthly Power BI forecast monitor with comparison history from 2023](docs/figures/power-bi-monthly.png)
 
 ## Project at a glance
@@ -26,7 +28,7 @@ An independent data science project investigating whether market and technical i
 | [1. Problem and data engineering](docs/01-data-and-eda.md) | Source selection, data contract, exploratory distributions, market regimes, asset correlation, missing observations and responsible feature availability |
 | [2. Modeling and experiments](docs/02-modeling-and-experiments.md) | Targets, volatility-normalized returns, feature groups, chronological protocol, candidate matrices, hyperparameters, evaluation and production model selection |
 | [3. Production architecture](docs/03-production-architecture.md) | Independent low/close/high models, scheduling, archive schema, data flow, deployment, validation and failure handling |
-| [4. Power BI and historical consensus](docs/04-report-and-consensus.md) | Semantic model, DAX, archived forecast editions, visualization rationale, consensus aggregation and interpretation |
+| [4. Power BI and historical consensus](docs/04-report-and-consensus.md) | Semantic model, DAX, historical consensus, rolling performance, live decision-support KPIs and validation |
 | [5. Reproduce the research](research/README.md) | Immutable source commit and checksums, experiment commands, full machine-readable results, evidence figures and limitations |
 
 ## What did the experiments establish?

@@ -6,4 +6,6 @@ Open **BTC Forecast Monitor.pbip** in Power BI Desktop. Its Power Query paramete
 
 The single page includes the latest closing-price forecast and range, archived issue-date forecasts, the reconstructed backtest from January 2023, actual BTC USD price ranges, model evaluation and the historical consensus (median of forecast closes). Select Backtest and Full history to view the complete historical comparison. The horizon filter switches between seven days, four weeks and three months. The adjacent heatmap shows the fraction of archived forecast bands covering each sampled price level. Older live predictions and the empirical benchmark retain their range-midpoint central line.
 
+The report also displays directional accuracy, closing-price MAE and MAPE, full range coverage and completed forecast counts. A rolling chart tracks accuracy and coverage through time. Live decision-support indicators summarize terminal return, potential upside/downside, reward-to-risk and agreement across overlapping live forecast editions. See the [definitions, rationale and validation results](../docs/04-report-and-consensus.md#model-performance-and-live-outlook).
+
 The local Desktop cache is excluded from Git. Market data provided by [CoinLore](https://www.coinlore.com/).

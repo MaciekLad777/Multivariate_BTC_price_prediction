@@ -104,6 +104,90 @@ table Monitor
 	measure 'Archive issue label' = FORMAT([Archive UTC], "yyyy-MM-dd")
 		lineageTag: ad5ea218-9e1c-475c-916b-226c9dad0573
 
+	/// Fraction of completed forecasts with correct direction relative to the last observed daily close at the issue date.
+	measure 'Directional accuracy' = VAR S = [Selected scale] VAR K = [Selected series] VAR RowsToScore = CALCULATETABLE(Forecasts, Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead]))) VAR Scored = FILTER(RowsToScore, NOT ISBLANK(Forecasts[Realized close]) && Forecasts[Realized close] > 0) RETURN AVERAGEX(FILTER(Scored, Forecasts[Issue reference close] > 0), IF(SIGN(Forecasts[midpoint_usd] - Forecasts[Issue reference close]) = SIGN(Forecasts[Realized close] - Forecasts[Issue reference close]), 1, 0))
+		formatString: 0.0%
+		lineageTag: 2d0a35ef-dcc8-4ae1-aba0-1da6be98d42f
+
+	/// Mean absolute closing-price error across completed forecast rows.
+	measure 'Close MAE' = VAR S = [Selected scale] VAR K = [Selected series] VAR RowsToScore = CALCULATETABLE(Forecasts, Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead]))) VAR Scored = FILTER(RowsToScore, NOT ISBLANK(Forecasts[Realized close]) && Forecasts[Realized close] > 0) RETURN AVERAGEX(Scored, ABS(Forecasts[midpoint_usd] - Forecasts[Realized close]))
+		formatString: $#,0
+		lineageTag: 7f483011-706d-4bde-ac01-33234349aa36
+
+	/// Mean absolute percentage closing-price error across completed forecast rows.
+	measure 'Close MAPE' = VAR S = [Selected scale] VAR K = [Selected series] VAR RowsToScore = CALCULATETABLE(Forecasts, Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead]))) VAR Scored = FILTER(RowsToScore, NOT ISBLANK(Forecasts[Realized close]) && Forecasts[Realized close] > 0) RETURN AVERAGEX(Scored, DIVIDE(ABS(Forecasts[midpoint_usd] - Forecasts[Realized close]), Forecasts[Realized close]))
+		formatString: 0.0%
+		lineageTag: 7e800c02-ef48-4af4-aac1-99fbb34f4335
+
+	/// Share of complete realized high-low ranges fully contained in forecast bands.
+	measure 'Range coverage' = VAR S = [Selected scale] VAR K = [Selected series] VAR RowsToScore = CALCULATETABLE(Forecasts, Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead]))) VAR Scored = FILTER(RowsToScore, NOT ISBLANK(Forecasts[Realized close]) && Forecasts[Realized close] > 0) RETURN AVERAGEX(FILTER(Scored, NOT ISBLANK(Forecasts[Realized lower]) && NOT ISBLANK(Forecasts[Realized upper])), IF(Forecasts[lower_usd] <= Forecasts[Realized lower] && Forecasts[upper_usd] >= Forecasts[Realized upper], 1, 0))
+		formatString: 0.0%
+		lineageTag: dfd4b664-433d-4218-8beb-218592145db2
+
+	/// Number of completed forecast rows underlying the accuracy metrics.
+	measure 'Scored forecasts' = VAR S = [Selected scale] VAR K = [Selected series] VAR RowsToScore = CALCULATETABLE(Forecasts, Forecasts[scale] = S, Forecasts[series] = K, KEEPFILTERS(TREATAS(VALUES('Lead'[lead]), Forecasts[lead]))) VAR Scored = FILTER(RowsToScore, NOT ISBLANK(Forecasts[Realized close]) && Forecasts[Realized close] > 0) RETURN COUNTROWS(Scored)
+		formatString: #,0
+		lineageTag: 979178f8-52fa-4113-b5e8-3641062ee015
+
+	/// Trailing 90/180/365 calendar days for daily/weekly/monthly scale, based on target-start dates.
+	measure 'Rolling directional accuracy' = VAR D = SELECTEDVALUE(Target[date]) VAR Span = SWITCH([Selected scale], "day", 90, "week", 180, 365) RETURN IF([History visible] = 1, CALCULATE([Directional accuracy], REMOVEFILTERS(Target), Target[date] > D - Span, Target[date] <= D))
+		formatString: 0.0%
+		lineageTag: cb190934-b7b6-46d9-b8cc-ff8b0b228fac
+
+	/// Trailing 90/180/365 calendar days for daily/weekly/monthly scale.
+	measure 'Rolling range coverage' = VAR D = SELECTEDVALUE(Target[date]) VAR Span = SWITCH([Selected scale], "day", 90, "week", 180, 365) RETURN IF([History visible] = 1, CALCULATE([Range coverage], REMOVEFILTERS(Target), Target[date] > D - Span, Target[date] <= D))
+		formatString: 0.0%
+		lineageTag: 99752b86-cf0a-40e2-8bf6-7244e4d7b8a6
+
+	/// Most recent completed daily close at the latest live issue cutoff.
+	measure 'Live reference close' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR L = SWITCH(S, "day", 7, "week", 4, "month", 3) RETURN CALCULATE(MAX(Forecasts[Issue reference close]) , REMOVEFILTERS(Target), Forecasts[scale] = S, Forecasts[series] = "Live", Forecasts[origin] = O, Forecasts[lead] = L)
+		formatString: $#,0
+		lineageTag: d471d6b0-911d-4c45-b90b-7a6a4181b3f0
+
+	/// Forecast closing price at final lead of selected horizon.
+	measure 'Live terminal close' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR L = SWITCH(S, "day", 7, "week", 4, "month", 3) RETURN CALCULATE(MAX(Forecasts[midpoint_usd]) , REMOVEFILTERS(Target), Forecasts[scale] = S, Forecasts[series] = "Live", Forecasts[origin] = O, Forecasts[lead] = L)
+		formatString: $#,0
+		lineageTag: 44df8f25-efb3-47e5-b0ef-9c07d8d57e92
+
+	/// Start date of terminal forecast period.
+	measure 'Live terminal target' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR L = SWITCH(S, "day", 7, "week", 4, "month", 3) RETURN CALCULATE(MAX(Forecasts[target_start]) , REMOVEFILTERS(Target), Forecasts[scale] = S, Forecasts[series] = "Live", Forecasts[origin] = O, Forecasts[lead] = L)
+		formatString: yyyy-MM-dd
+		lineageTag: 264ab9ba-a3ad-486d-a995-2819d5571733
+
+	/// Terminal forecast close change relative to issue reference close.
+	measure 'Expected return' = VAR P = [Live reference close] VAR F = [Live terminal close] RETURN IF(P > 0 && NOT ISBLANK(F), DIVIDE(F - P, P))
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: d3abcdfc-6d36-4d98-8674-8069e3620977
+
+	/// Largest potential positive price excursion across the selected live horizon.
+	measure 'Potential upside' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR P = [Live reference close] VAR H = CALCULATE(MAX(Forecasts[upper_usd]), REMOVEFILTERS(Target), Forecasts[scale] = S, Forecasts[series] = "Live", Forecasts[origin] = O) RETURN IF(P > 0 && NOT ISBLANK(H), MAX(0, DIVIDE(H-P,P)))
+		formatString: 0.0%
+		lineageTag: 822a0de3-79ef-41e2-874e-8757499ab354
+
+	/// Largest potential negative price excursion across the selected live horizon, expressed as positive risk.
+	measure 'Potential downside' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR P = [Live reference close] VAR L = CALCULATE(MIN(Forecasts[lower_usd]), REMOVEFILTERS(Target), Forecasts[scale] = S, Forecasts[series] = "Live", Forecasts[origin] = O) RETURN IF(P > 0 && NOT ISBLANK(L), MAX(0, DIVIDE(P-L,P)))
+		formatString: 0.0%
+		lineageTag: 161ede51-f4ae-4639-98aa-150241de1012
+
+	/// Upside divided by downside. Blank when downside is zero or unavailable.
+	measure 'Risk reward ratio' = DIVIDE([Potential upside], [Potential downside])
+		formatString: 0.00"x"
+		lineageTag: bca9121b-6b22-4f10-a4f1-5aa193539b9e
+
+	/// Number of overlapping target forecasts from preceding live issues within seven days, compared with latest issue.
+	measure 'Forecast agreement count' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR LatestRows = CALCULATETABLE(Forecasts, REMOVEFILTERS(Target), Forecasts[scale]=S, Forecasts[series]="Live", Forecasts[origin]=O) VAR PreviousRows = CALCULATETABLE(Forecasts, REMOVEFILTERS(Target), Forecasts[scale]=S, Forecasts[series]="Live", Forecasts[origin]>O-7, Forecasts[origin]<O, TREATAS(SELECTCOLUMNS(LatestRows,"TargetStart",Forecasts[target_start]),Forecasts[target_start])) RETURN COUNTROWS(PreviousRows)
+		formatString: 0
+		lineageTag: 39bc2607-3251-40bf-83de-02c67cc02074
+
+	/// Fraction of prior live predictions for overlapping target periods agreeing with the latest forecast's direction relative to latest reference close. Blank when no overlaps.
+	measure 'Forecast agreement' = VAR S = [Selected scale] VAR O = [Latest UTC] VAR LatestRows = CALCULATETABLE(Forecasts, REMOVEFILTERS(Target), Forecasts[scale]=S, Forecasts[series]="Live", Forecasts[origin]=O) VAR PreviousRows = CALCULATETABLE(Forecasts, REMOVEFILTERS(Target), Forecasts[scale]=S, Forecasts[series]="Live", Forecasts[origin]>O-7, Forecasts[origin]<O, TREATAS(SELECTCOLUMNS(LatestRows,"TargetStart",Forecasts[target_start]),Forecasts[target_start])) VAR P = [Live reference close] RETURN IF(P>0, AVERAGEX(PreviousRows, VAR D = Forecasts[target_start] VAR F = MAXX(FILTER(LatestRows, Forecasts[target_start]=D),Forecasts[midpoint_usd]) RETURN IF(NOT ISBLANK(F), IF(SIGN(Forecasts[midpoint_usd]-P)=SIGN(F-P),1,0))))
+		formatString: 0.0%
+		lineageTag: d6d1259d-3032-43b2-931f-c0573b8e4e53
+
+	/// Model signal: expects return beyond historical terminal-lead MAPE (minimum 1%), direction accuracy above 50%, and agreement at least 60%; otherwise neutral or pending. No trade recommendation.
+	measure 'Market outlook' = VAR R = [Expected return] VAR A = [Forecast agreement] VAR S = [Selected scale] VAR L = SWITCH(S,"day",7,"week",4,"month",3) VAR HistAccuracy = CALCULATE([Directional accuracy], REMOVEFILTERS(Target), REMOVEFILTERS(ForecastSource), ForecastSource[series]="Backtest", REMOVEFILTERS('Lead'), 'Lead'[lead]=L) VAR HistError = CALCULATE([Close MAPE], REMOVEFILTERS(Target), REMOVEFILTERS(ForecastSource), ForecastSource[series]="Backtest", REMOVEFILTERS('Lead'), 'Lead'[lead]=L) RETURN SWITCH(TRUE(), ISBLANK(R) || ISBLANK(A) || ISBLANK(HistAccuracy) || ISBLANK(HistError), "Pending", HistAccuracy <= 0.5 || A < 0.6 || ABS(R) <= MAX(0.01,HistError), "Neutral", R > 0, "Bullish", "Bearish")
+		lineageTag: 027d9b4c-146c-4773-b2fc-2833ca4418b4
+
 	column id
 		dataType: int64
 		lineageTag: a136fa18-9b98-4d3a-8a6d-6da7d6b747c8
