@@ -64,9 +64,11 @@ jobs:
           from collections import Counter
           with open('public/monitor.json') as f:
               data = json.load(f)
-          today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-          assert data['latest_origin'] == today
-          forecasts = [r for r in data['forecasts'] if r['origin'] == today and r['kind'] == 'live']
+          today = datetime.datetime.now(datetime.timezone.utc).date()
+          origin = datetime.date.fromisoformat(data['latest_origin'])
+          assert datetime.timedelta(0) <= today - origin <= datetime.timedelta(days=1)
+          latest = origin.isoformat()
+          forecasts = [r for r in data['forecasts'] if r['origin'] == latest and r['kind'] == 'live']
           for scale, count in {'day':7, 'week':4, 'month':3}.items():
               rows = [r for r in forecasts if r['scale'] == scale]
               assert len(rows) == count and len({r['lead'] for r in rows}) == count
@@ -78,7 +80,7 @@ jobs:
               records = [r for r in backtest if r['scale'] == scale]
               assert min(r['origin'] for r in records) == '2023-01-01'
               assert len({r['origin'] for r in records}) > 1000
-              assert all(r['trained_as_of'] <= r['origin'] <= r['target_start'] < r['target_end'] <= today for r in records)
+              assert all(r['trained_as_of'] <= r['origin'] <= r['target_start'] < r['target_end'] <= latest for r in records)
               assert all((r['scale'], r['target_start'], r['target_end']) in actuals for r in records)
               assert all(math.isfinite(r['forecast_close_usd']) and 0 < r['lower_usd'] <= r['forecast_close_usd'] <= r['upper_usd'] and r['midpoint_usd'] == r['forecast_close_usd'] for r in records)
               assert len({(r['origin'], r['lead']) for r in records}) == len(records)

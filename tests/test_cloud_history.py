@@ -36,3 +36,30 @@ def test_history_uses_exact_values_and_exclusive_end(monkeypatch):
     assert actual.at[start, "volume"] == 123456.78
     with pytest.raises(ValueError, match="Missing UTC dates"):
         historical_prices(HistorySession(), "bitcoin", start, end, required=True)
+
+
+def test_refresh_accepts_one_trailing_day_of_provider_lag(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    from btc_monitor import cloud
+
+    monkeypatch.setattr(cloud, 'HISTORY_START', pd.Timestamp('2026-12-17'))
+    monkeypatch.setattr(cloud, 'COINS', {'btc': 90, 'eth': 80})
+    monkeypatch.setattr(cloud, 'sleep', lambda _: None)
+
+    class Session:
+        def get(self, *args, **kwargs):
+            class Response:
+                def raise_for_status(self):
+                    pass
+
+                def json(self):
+                    return {'data': [{'time': f'2026-12-{day}T00:00:00Z', 'low': 90,
+                                      'high': 110, 'open': 100, 'close': 105, 'volume': 1000}
+                                     for day in (17,18)]}
+            return Response()
+
+    monkeypatch.setattr(cloud, 'http_session', lambda: nullcontext(Session()))
+    prices = cloud.refresh_prices(tmp_path, pd.Timestamp('2026-12-20'))
+    assert all(f.index.max() == pd.Timestamp('2026-12-18') for f in prices.values())
+    with pytest.raises(ValueError, match='BTC source is stale'):
+        cloud.refresh_prices(tmp_path, pd.Timestamp('2026-12-21'))

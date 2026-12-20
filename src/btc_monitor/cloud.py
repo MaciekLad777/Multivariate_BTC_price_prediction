@@ -75,13 +75,23 @@ def refresh_prices(state: Path, cutoff: pd.Timestamp) -> dict[str, pd.DataFrame]
             fresh.index.name = "date"
             fresh = fresh[COLUMNS].astype(float)
             fresh = fresh.loc[fresh.index < cutoff].sort_index()
+            if fresh.empty:
+                raise ValueError(f'No completed candles returned for {name}')
             path = state / f"{name}.csv"
             if path.exists():
                 cached = pd.read_csv(path, index_col="date", parse_dates=["date"])
-                fresh = pd.concat([cached.loc[cached.index < fresh.index.min()], fresh]).sort_index()
+                fresh = pd.concat([cached.loc[~cached.index.isin(fresh.index) & (cached.index < cutoff)], fresh]).sort_index()
             if fresh.index.min() > HISTORY_START:
                 history = historical_prices(session, SLUGS[name], HISTORY_START, fresh.index.min(), required=name == "btc")
                 fresh = pd.concat([history, fresh]).sort_index()
+            if name == 'btc':
+                available_cutoff = fresh.index.max() + pd.Timedelta(days=1)
+                if cutoff - available_cutoff > pd.Timedelta(days=1):
+                    raise ValueError(f'BTC source is stale: latest completed candle {fresh.index.max().date()}')
+                if available_cutoff < cutoff:
+                    print(f'Latest complete BTC information cutoff: {available_cutoff.date()} (provider lag)', flush=True)
+                    cutoff = available_cutoff
+            fresh = fresh.loc[fresh.index < cutoff]
             validate_price_history(fresh, HISTORY_START, cutoff, required=name == "btc")
             atomic_csv(fresh, path)
             frames[name] = fresh.reindex(pd.date_range(HISTORY_START, cutoff, inclusive="left", name="date"))
@@ -94,6 +104,7 @@ def forecast(state: Path, *, retrain: bool = False) -> None:
     state.mkdir(parents=True, exist_ok=True)
     prices = refresh_prices(state, cutoff)
     btc = prices["btc"]
+    cutoff = btc.index.max() + pd.Timedelta(days=1)
     # Aggregate source prices and volume use USD, with a conservative one-day availability lag.
     alt = pd.DataFrame({
         f"alt_{asset}_return_{days}": prices[asset]["close"].pct_change(days, fill_method=None)
