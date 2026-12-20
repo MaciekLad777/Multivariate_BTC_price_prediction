@@ -100,7 +100,7 @@
               "queryRef": "Monitor.Archive anchor",
               "nativeQueryRef": "Archive anchor",
               "active": true,
-              "displayName": "Forecast midpoint"
+              "displayName": "Forecast close"
             },
             {
               "field": {

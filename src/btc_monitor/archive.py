@@ -45,7 +45,16 @@ def database(path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(path, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    # Existing archives contain ranges only; preserve their original midpoint on export.
+    if 'forecast_close_usd' not in {row['name'] for row in conn.execute('PRAGMA table_info(forecasts)')}:
+        conn.execute('ALTER TABLE forecasts ADD COLUMN forecast_close_usd REAL')
     return conn
+
+
+INSERT_FORECAST = """INSERT OR IGNORE INTO forecasts
+    (kind, origin, scale, lead, target_start, target_end, lower_usd, upper_usd,
+     model_version, trained_as_of, recorded_at, forecast_close_usd)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
 
 
 def publish_run(features: pd.DataFrame, btc: pd.DataFrame, models: Path, archive: Path,
@@ -67,12 +76,14 @@ def publish_run(features: pd.DataFrame, btc: pd.DataFrame, models: Path, archive
         examples = make_examples(features, btc, scale)
         current = examples.loc[examples["origin"] == cutoff]
         bands = current.join(bundle["model"].predict(current))
+        if 'forecast_close' not in bands:
+            bands['forecast_close'] = (bands.forecast_low + bands.forecast_high) / 2
         for row in bands.itertuples():
             forecasts.append((
                 kind, cutoff.date().isoformat(), scale.value, row.lead,
                 row.target_start.date().isoformat(), row.target_end.date().isoformat(),
                 float(row.forecast_low), float(row.forecast_high), version,
-                bundle["trained_as_of"], recorded,
+                bundle["trained_as_of"], recorded, float(row.forecast_close),
             ))
         completed = examples.dropna(subset=["actual_low", "actual_high"]).drop_duplicates("target_start")
         for row in completed.itertuples():
@@ -82,7 +93,7 @@ def publish_run(features: pd.DataFrame, btc: pd.DataFrame, models: Path, archive
                 float(row.actual_low), float(row.actual_high), float(btc.at[last_day, "close"]),
             ))
     with closing(database(archive)) as conn, conn:
-        conn.executemany("INSERT OR IGNORE INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", forecasts)
+        conn.executemany(INSERT_FORECAST, forecasts)
         conn.executemany(
             """INSERT INTO actuals VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET
                lower_usd=excluded.lower_usd, upper_usd=excluded.upper_usd, close_usd=excluded.close_usd""",
@@ -95,7 +106,7 @@ def export_json(archive: Path, output: Path, results: Path | None = None) -> Non
     with closing(database(archive)) as conn, conn:
         conn.execute("BEGIN")
         forecasts = [dict(row) for row in conn.execute(
-            """SELECT *, (lower_usd+upper_usd)/2 AS midpoint_usd FROM forecasts AS f
+            """SELECT *, COALESCE(forecast_close_usd, (lower_usd+upper_usd)/2) AS midpoint_usd FROM forecasts AS f
                WHERE kind != 'live' OR NOT EXISTS (
                  SELECT 1 FROM forecasts AS newer
                  WHERE newer.kind = 'live' AND newer.origin = f.origin
@@ -138,15 +149,17 @@ def import_backtests(models: Path, archive: Path, *, replace_existing: bool = Fa
     records = []
     for path in sorted(models.glob("holdout-*.csv")):
         frame = pd.read_csv(path, dtype={"origin": str, "target_start": str, "target_end": str})
+        if 'forecast_close' not in frame:
+            frame['forecast_close'] = (frame.forecast_low + frame.forecast_high) / 2
         dataset_version = hashlib.sha256(path.read_bytes()).hexdigest()
         for row in frame.itertuples():
             records.append((
                 "backtest", row.origin, row.scale, row.lead, row.target_start, row.target_end,
                 float(row.forecast_low), float(row.forecast_high), f"{row.experiment}:{dataset_version}",
-                row.trained_as_of, datetime.now(timezone.utc).isoformat(),
+                row.trained_as_of, datetime.now(timezone.utc).isoformat(), float(row.forecast_close),
             ))
     with closing(database(archive)) as conn, conn:
         if replace_existing:
             conn.execute("DELETE FROM forecasts WHERE kind = 'backtest'")
-        conn.executemany("INSERT OR IGNORE INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", records)
+        conn.executemany(INSERT_FORECAST, records)
     return len(records)

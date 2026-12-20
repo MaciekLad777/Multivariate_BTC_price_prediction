@@ -13,7 +13,8 @@ import pandas as pd
 from .archive import export_json, import_backtests, publish_run
 from .data import atomic_csv, http_session, validate_candles, validate_candle_values
 from .dataset import make_features
-from .experiments import run_selection
+from .movement import CONFIGS, MODEL_VERSION, enrich
+from .movement_training import run_movement_training, scheduled_cutoff
 from .state import active_model_run, activate_model_run, model_run
 
 COINS = {"btc": 90, "eth": 80, "bnb": 2710, "bch": 2321, "doge": 2, "avax": 44883}
@@ -100,20 +101,21 @@ def forecast(state: Path, *, retrain: bool = False) -> None:
     })
     alt.index += pd.Timedelta(days=1)
     alt.index.name = "available_on"
-    features = make_features(btc, prices["eth"], (alt,))
+    features = enrich(make_features(btc, prices["eth"], (alt,)), btc)
     pointer = state / "active-models.json"
     needs_history = not pointer.exists()
     if pointer.exists():
         settings = active_model_run(state) / "experiment-settings.json"
-        needs_history = json.loads(settings.read_text(encoding="utf-8"))["holdout_start"] != HOLDOUT_START
+        previous = json.loads(settings.read_text(encoding="utf-8"))
+        needs_history = (previous.get('model_version') != MODEL_VERSION or previous.get('holdout_start') != HOLDOUT_START
+                         or any(pd.Timestamp(previous['training_cutoff']) < scheduled_cutoff(cutoff, config.refit_days)
+                                for config in CONFIGS.values()))
     trained = retrain or needs_history
     if trained:
         run = model_run(state)
         source_hashes = {f"{name}.csv": hashlib.sha256((state / f"{name}.csv").read_bytes()).hexdigest()
                          for name in prices}
-        run_selection(features, btc, run, validation_start=VALIDATION_START,
-                      holdout_start=HOLDOUT_START, holdout_end=str(cutoff.date()),
-                      source_hashes=source_hashes, refit_days=180)
+        run_movement_training(features, btc, run, holdout_start=HOLDOUT_START, source_hashes=source_hashes)
         activate_model_run(state, run)
     models = active_model_run(state)
     archive = state / "archive.sqlite3"

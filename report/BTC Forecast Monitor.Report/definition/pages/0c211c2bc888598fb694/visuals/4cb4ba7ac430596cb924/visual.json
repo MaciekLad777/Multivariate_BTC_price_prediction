@@ -64,7 +64,7 @@
               "queryRef": "Monitor.Live anchor",
               "nativeQueryRef": "Live anchor",
               "active": true,
-              "displayName": "Forecast midpoint"
+              "displayName": "Forecast close"
             },
             {
               "field": {

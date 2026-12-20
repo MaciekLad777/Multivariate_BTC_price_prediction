@@ -84,7 +84,7 @@
               "queryRef": "Monitor.Consensus midpoint",
               "nativeQueryRef": "Consensus midpoint",
               "active": true,
-              "displayName": "Consensus midpoint"
+              "displayName": "Consensus close"
             }
           ]
         }

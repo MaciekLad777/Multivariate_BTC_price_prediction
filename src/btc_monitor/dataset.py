@@ -77,13 +77,14 @@ def make_examples(features: pd.DataFrame, btc: pd.DataFrame, scale: Scale) -> pd
                 actual = btc.loc[pd.Timestamp(period.start):pd.Timestamp(period.end - timedelta(days=1))]
                 complete = period.end <= cutoff and len(actual) == (period.end - period.start).days
                 actuals[bounds] = (
-                    (actual["low"].min(), actual["high"].max()) if complete else (np.nan, np.nan)
+                    (actual["low"].min(), actual["high"].max(), actual["close"].iloc[-1])
+                    if complete else (np.nan, np.nan, np.nan)
                 )
-            low, high = actuals[bounds]
-            rows.append((origin, period.lead, pd.Timestamp(period.start), pd.Timestamp(period.end), low, high))
-    examples = pd.DataFrame(rows, columns=["origin", "lead", "target_start", "target_end", "actual_low", "actual_high"])
+            low, high, close = actuals[bounds]
+            rows.append((origin, period.lead, pd.Timestamp(period.start), pd.Timestamp(period.end), low, high, close))
+    examples = pd.DataFrame(rows, columns=["origin", "lead", "target_start", "target_end", "actual_low", "actual_high", "actual_close"])
     examples = examples.join(features, on="origin", validate="many_to_one")
     examples["days_until_start"] = (examples["target_start"] - examples["origin"]).dt.days
-    for side in ("low", "high"):
+    for side in ("low", "high", "close"):
         examples[f"label_{side}"] = np.log(examples[f"actual_{side}"] / examples["reference_usd"])
     return examples

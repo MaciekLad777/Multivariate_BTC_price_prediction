@@ -106,7 +106,7 @@ def test_export_exposes_winning_benchmark_as_selected_backtest(tmp_path):
     archive = tmp_path / "archive.sqlite3"
     with closing(database(archive)) as conn, conn:
         for scale in ("day", "week"):
-            conn.execute("INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            conn.execute("INSERT INTO forecasts (kind, origin, scale, lead, target_start, target_end, lower_usd, upper_usd, model_version, trained_as_of, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                          ("backtest", "2025-01-01", scale, 1, "2025-01-02", "2025-01-03",
                           100, 110, "benchmark:hash", "2024-12-01", "2025-01-01"))
     metrics = tmp_path / "metrics.csv"
@@ -130,7 +130,7 @@ def test_export_uses_latest_live_version_per_issue_and_lead(tmp_path):
     with closing(database(archive)) as conn, conn:
         for version, timestamp, low in (("old", "2026-01-01T01:00:00+00:00", 100),
                                          ("new", "2026-01-01T02:00:00+00:00", 101)):
-            conn.execute("INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            conn.execute("INSERT INTO forecasts (kind, origin, scale, lead, target_start, target_end, lower_usd, upper_usd, model_version, trained_as_of, recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                          ("live", "2026-01-01", "day", 1, "2026-01-01", "2026-01-02", low, 110,
                           version, "2026-01-01", timestamp))
     output = tmp_path / "monitor.json"
@@ -138,3 +138,30 @@ def test_export_uses_latest_live_version_per_issue_and_lead(tmp_path):
     assert [row["model_version"] for row in json.loads(output.read_text())["forecasts"]] == ["new"]
     with closing(database(archive)) as conn:
         assert conn.execute("SELECT count(*) FROM forecasts").fetchone()[0] == 2
+
+
+def test_archive_migrates_and_exports_independent_close(tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from btc_monitor.archive import SCHEMA, database, import_backtests
+
+    archive = tmp_path / 'archive.sqlite3'
+    with closing(sqlite3.connect(archive)) as conn, conn:
+        conn.executescript(SCHEMA)
+        conn.execute('INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                     ('live', '2025-01-01', 'day', 1, '2025-01-01', '2025-01-02',
+                      100, 120, 'old', '2025-01-01', '2025-01-01'))
+    pd.DataFrame([{'origin': '2025-01-01', 'scale': 'day', 'lead': 1,
+                   'target_start': '2025-01-01', 'target_end': '2025-01-02',
+                   'forecast_low': 100, 'forecast_high': 120, 'forecast_close': 107,
+                   'experiment': 'ridge-step', 'trained_as_of': '2025-01-01'}]).to_csv(
+        tmp_path/'holdout-day-ridge-step.csv', index=False)
+    assert import_backtests(tmp_path, archive, replace_existing=True) == 1
+    assert import_backtests(tmp_path, archive, replace_existing=True) == 1
+    output = tmp_path/'monitor.json'
+    export_json(archive, output)
+    records = {row['kind']: row for row in json.loads(output.read_text())['forecasts']}
+    assert records['live']['midpoint_usd'] == 110
+    assert records['backtest']['midpoint_usd'] == records['backtest']['forecast_close_usd'] == 107
+    with closing(database(archive)) as conn:
+        assert conn.execute('SELECT count(*) FROM forecasts').fetchone()[0] == 2
