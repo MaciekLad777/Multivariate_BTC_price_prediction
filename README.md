@@ -1,33 +1,58 @@
 # BTC Forecast Monitor
 
-[Open the live interactive report](https://app.powerbi.com/view?r=eyJrIjoiYTFiNDFmYmQtZjZkOS00MmUwLWJjYmItMzgwMDQzZmFiYWU0IiwidCI6IjU1MjViMTZiLTI0NTUtNDVhMy04YzhiLTVmYTE4NDcwMGJjYiJ9) · [Daily cloud workflow](https://github.com/MaciekLad777/Multivariate_BTC_price_prediction/actions/workflows/cloud.yml)
+**End-to-end cryptocurrency time-series forecasting, model evaluation and automated Power BI reporting.**
 
-A daily BTC/USD forecasting project with Python model comparison and a one-page Power BI report. Each forecast origin issues independent closing-price, low and high forecasts for seven days, four Monday-start weeks and three calendar months.
+[Live interactive report](https://app.powerbi.com/view?r=eyJrIjoiYTFiNDFmYmQtZjZkOS00MmUwLWJjYmItMzgwMDQzZmFiYWU0IiwidCI6IjU1MjViMTZiLTI0NTUtNDVhMy04YzhiLTVmYTE4NDcwMGJjYiJ9) · [Daily cloud workflow](https://github.com/MaciekLad777/Multivariate_BTC_price_prediction/actions/workflows/cloud.yml) · [Research and reproducibility](research/README.md)
 
-## Cloud architecture
+An independent data science project investigating whether market and technical indicators can predict Bitcoin closing-price movements and price ranges. The project follows the full analytical lifecycle, from acquiring and validating cryptocurrency OHLCV data through exploratory analysis, feature engineering, model comparison, chronological backtesting, production inference and interactive reporting.
 
-The `Cloud forecast monitor` workflow performs market-data ingestion, feature creation, scheduled model fitting, inference, archive update and publication on a GitHub-hosted Linux runner. The `forecast-data` branch is persistent state for the application; it stores the accumulating price history, trained models, SQLite archive, and versioned report export. Each successful run commits the current state. Failed runs leave the last successful commit intact.
+![Published monthly Power BI forecast monitor with comparison history from 2023](docs/figures/power-bi-monthly.png)
 
-The production source is [CoinLore](https://www.coinlore.com/cryptocurrency-data-api). It supplies BTC, ETH, BNB, BCH, DOGE and AVAX USD candles. The free daily API provides up to 365 days; the first run also imports exact historical OHLCV values from CoinLore's public historical tables back to January 2021. Subsequent runs retain the history and refresh the recent candles through the API. BTC history must be complete; missing observations for auxiliary coins remain missing. The full research adapters for other sources are retained for experimentation with appropriate licenses.
+## Project at a glance
 
-The movement-model comparison tested regularized regressions, classifiers, tree ensembles, kernel and nearest-neighbor models, multiple history windows and forecast shrinkage. Closing-price forecasts use volatility-normalized signed returns; the day and month models estimate individual period changes and accumulate them into a price trajectory. The weekly model estimates the signed return from the issue date using logistic regression. All three use a 365-day training window and 0.25 return scaling. Daily and monthly close models refit every 30 days; weekly close and range models refit every 180 days. Daily bands use linear quantile regression; weekly and monthly bands combine gradient-boosted quantiles with empirical quantiles in equal weights.
+| Deliverable | Implementation |
+|---|---|
+| Data engineering | Six cryptocurrencies, daily OHLCV history from 2021, validated UTC timestamps and feature availability |
+| Model research | 96 target/model/horizon configurations and 432 additional movement-model configurations, plus benchmarks |
+| Production targets | Separate closing price, lower bound and upper bound for 7 days, 4 calendar weeks and 3 calendar months |
+| Historical validation | 19,932 reconstructed selected-model forecasts from January 2023 through the December 19, 2026 information cutoff · daily live editions continue accumulating |
+| Automation | GitHub Actions, versioned data and fitted models, SQLite archive, public JSON, scheduled Power BI Service refresh |
+| Verification | Chronological folds, benchmark comparisons, coherent predicted bounds, automated pipeline tests and Docker smoke test |
 
-The walk-forward reconstruction starts on 2023-01-01 for all three horizons, using only completed targets available at the corresponding fit cutoff. These configurations were chosen after historical experimentation and need prospective validation. The report distinguishes reconstructed backtests from forecasts actually issued live. The original live snapshots and benchmark are preserved; their central price uses the historical range midpoint. The JSON export includes `forecast_close_usd` and retains `midpoint_usd` as a compatibility alias for the plotted central price. The cloud workflow rebuilds the history on scheduled model updates and publishes a new forecast every day.
+## Technical case study
 
-## Run locally
+| Stage | What the documentation shows |
+|---|---|
+| [1. Problem and data engineering](docs/01-data-and-eda.md) | Source selection, data contract, exploratory distributions, market regimes, asset correlation, missing observations and responsible feature availability |
+| [2. Modeling and experiments](docs/02-modeling-and-experiments.md) | Targets, volatility-normalized returns, feature groups, chronological protocol, candidate matrices, hyperparameters, evaluation and production model selection |
+| [3. Production architecture](docs/03-production-architecture.md) | Independent low/close/high models, scheduling, archive schema, data flow, deployment, validation and failure handling |
+| [4. Power BI and historical consensus](docs/04-report-and-consensus.md) | Semantic model, DAX, archived forecast editions, visualization rationale, consensus aggregation and interpretation |
+| [5. Reproduce the research](research/README.md) | Immutable source commit and checksums, experiment commands, full machine-readable results, evidence figures and limitations |
 
-Python 3.11:
+## What did the experiments establish?
 
-```sh
-python -m pip install -e '.[test,gru]'
+The initial comparison found that a persistence forecast (last available close) minimized closing-price relative MAE across the three horizons. More flexible models often produced greater error. We therefore evaluated signed returns and changes between successive forecast periods, measuring directional skill alongside price error.
+
+![Historical movement-model trade-off for each forecast horizon](docs/figures/movement-tradeoff.png)
+
+| Horizon | Selected close model | Relative MAE (2025–2026) | Persistence MAE | Balanced direction accuracy |
+|---|---|---:|---:|---:|
+| 7 days | Ridge, period-to-period returns | 3.31% | 3.17% | 52.95% |
+| 4 weeks | Logistic regression, signed return | 7.73% | 7.73% | 53.78% |
+| 3 months | Ridge, period-to-period returns | 14.29% | 15.52% | 62.91% |
+
+The monthly configuration reduced relative MAE by approximately 8% versus persistence on this retrospective period. The daily and weekly directional results are weak and vary across years. All directional block-bootstrap intervals include 50%, and the final candidates were selected after reviewing these historical results. Prospective live validation is needed to establish generalization. See the [complete results and selection rationale](docs/02-modeling-and-experiments.md).
+
+## Run the production pipeline
+
+Requires Python 3.11.
+
+```bash
+python -m pip install -e '.[test]'
 python -m pytest -q
 python -m btc_monitor.cloud --state state/cloud
 ```
 
-Use `--retrain` to refit the selected model configuration and reconstruct the history. Production is independent of the development computer. The forecasting job is scheduled at 01:35 UTC; Power BI Service refreshes daily at 04:00 UTC using the public Web data source. Failed forecast runs can be rerun in Actions. The deployment uses serialized jobs to avoid competing state updates.
+Use `--retrain` to rebuild historical predictions and fit the deployed configurations. Production runs on GitHub Actions at 01:35 UTC; Power BI Service refreshes at 04:00 UTC. See [production architecture](docs/03-production-architecture.md) and [report source](report/README.md). Historical research can be reproduced independently using [the research guide](research/README.md).
 
-The [Power BI project](report/README.md) consumes the stable cloud export at `https://raw.githubusercontent.com/MaciekLad777/Multivariate_BTC_price_prediction/forecast-data/public/monitor.json`.
-
-Market data provided by [CoinLore](https://www.coinlore.com/).
-
-The [original notebook project](CRYPTO/README.md) documents the previous development stage.
+Market data provided by [CoinLore](https://www.coinlore.com/). The [original notebook project](CRYPTO/README.md) documents the previous development stage, including the original GRU experiments and historical data sources.

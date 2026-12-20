@@ -1,0 +1,7 @@
+scale,split,candidate,clip_rate,mae_before,mae_after
+day,development,adaptive-ridge-365-step@0.25,0.0,0.04065521185743705,0.04065521185743705
+day,evaluation,adaptive-ridge-365-step@0.25,0.0,0.03306804022808956,0.03306804022808956
+week,development,logistic-recent@0.25,0.0,0.09803771457659977,0.09803771457659977
+week,evaluation,logistic-recent@0.25,0.0,0.07732651490586524,0.07732651490586524
+month,development,adaptive-ridge-365-step@0.25,0.0,0.22846301744817388,0.22846301744817388
+month,evaluation,adaptive-ridge-365-step@0.25,0.0,0.14285079568768996,0.14285079568768996

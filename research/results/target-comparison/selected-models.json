@@ -1,0 +1,17 @@
+{
+  "day": {
+    "close": "persistence",
+    "low": "volatility-scaled",
+    "high": "linear-btc"
+  },
+  "week": {
+    "close": "persistence",
+    "low": "trees-market",
+    "high": "empirical"
+  },
+  "month": {
+    "close": "persistence",
+    "low": "volatility-scaled",
+    "high": "empirical"
+  }
+}

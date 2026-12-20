@@ -1,0 +1,243 @@
+{
+  "hashes": {
+    "btc.csv": "f4b6123203f78eaa05d92ce04915744fff7796e072655de7a5d26e1c79a055bd",
+    "eth.csv": "c57c3b47cf2bd0b9d99dcdd2827675cde12fb2117e509b79be760ff5c84a986c",
+    "bnb.csv": "202dcf566032d75550f44aa9ed622b18e5e211b56eb14cf3a7f5482ce3c97a13",
+    "bch.csv": "6320fb94607f6b09c0eabce8817cb9a1a908aeaeba841c783510ffc7e8a8b04c",
+    "doge.csv": "0f244aa0fbc6a0d06cf4f71bbfb5db22b64e4ca09a565a1b683da4b88af5619f",
+    "avax.csv": "2c39aa4330818aefb59391fe126ae90da2ece8f4c5acfdb1b146578c65f413f3"
+  },
+  "end": "2026-12-19 00:00:00",
+  "refit_days": 180,
+  "candidates": [
+    {
+      "name": "ridge-strong",
+      "family": "ridge",
+      "param": 100,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "ridge-weak",
+      "family": "ridge",
+      "param": 10,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "ridge-core",
+      "family": "ridge",
+      "param": 100,
+      "recent": 0,
+      "step": false,
+      "core": true
+    },
+    {
+      "name": "ridge-recent",
+      "family": "ridge",
+      "param": 100,
+      "recent": 365,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "elastic",
+      "family": "elastic",
+      "param": 0.015,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "huber",
+      "family": "huber",
+      "param": 0.1,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "svr-tight",
+      "family": "svr",
+      "param": 0.1,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "svr-wide",
+      "family": "svr",
+      "param": 1,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "knn-50",
+      "family": "knn",
+      "param": 50,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "knn-150",
+      "family": "knn",
+      "param": 150,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "hgb-7",
+      "family": "hgb",
+      "param": 7,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "hgb-15",
+      "family": "hgb",
+      "param": 15,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "hgb-recent",
+      "family": "hgb",
+      "param": 7,
+      "recent": 730,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "extra-50",
+      "family": "extra",
+      "param": 50,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "extra-100",
+      "family": "extra",
+      "param": 100,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "logistic-weak",
+      "family": "logistic",
+      "param": 0.1,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "logistic-strong",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "logistic-recent",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 365,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "logistic-core",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 0,
+      "step": false,
+      "core": true
+    },
+    {
+      "name": "svc",
+      "family": "svc",
+      "param": 0.1,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "hgb-class-7",
+      "family": "hgb-class",
+      "param": 7,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "hgb-class-15",
+      "family": "hgb-class",
+      "param": 15,
+      "recent": 0,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "step-ridge",
+      "family": "ridge",
+      "param": 100,
+      "recent": 0,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "step-ridge-recent",
+      "family": "ridge",
+      "param": 100,
+      "recent": 365,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "step-logistic",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 0,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "step-hgb",
+      "family": "hgb",
+      "param": 7,
+      "recent": 0,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "step-hgb-class",
+      "family": "hgb-class",
+      "param": 7,
+      "recent": 0,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "step-svr",
+      "family": "svr",
+      "param": 0.1,
+      "recent": 0,
+      "step": true,
+      "core": false
+    }
+  ],
+  "shrink": [
+    0.25,
+    0.5,
+    1
+  ]
+}

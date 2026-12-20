@@ -1,0 +1,4 @@
+scale,candidate,development_guardrail
+day,adaptive-logistic-730@0.5,True
+month,adaptive-logistic-730-step@0.5,True
+week,adaptive-logistic-730@0.5,True

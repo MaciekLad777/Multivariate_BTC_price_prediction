@@ -1,0 +1,198 @@
+{
+  "data_sha256": {
+    "btc.csv": "f4b6123203f78eaa05d92ce04915744fff7796e072655de7a5d26e1c79a055bd",
+    "eth.csv": "c57c3b47cf2bd0b9d99dcdd2827675cde12fb2117e509b79be760ff5c84a986c",
+    "bnb.csv": "202dcf566032d75550f44aa9ed622b18e5e211b56eb14cf3a7f5482ce3c97a13",
+    "bch.csv": "6320fb94607f6b09c0eabce8817cb9a1a908aeaeba841c783510ffc7e8a8b04c",
+    "doge.csv": "0f244aa0fbc6a0d06cf4f71bbfb5db22b64e4ca09a565a1b683da4b88af5619f",
+    "avax.csv": "2c39aa4330818aefb59391fe126ae90da2ece8f4c5acfdb1b146578c65f413f3"
+  },
+  "data_start": "2021-01-01",
+  "cutoff": "2026-12-19",
+  "development_start": "2022-01-01",
+  "evaluation_start": "2025-01-01",
+  "refit_days": 180,
+  "common_candidates": [
+    {
+      "name": "empirical",
+      "family": "empirical",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "volatility-scaled",
+      "family": "volatility",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "linear-btc",
+      "family": "quantile",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "linear-market",
+      "family": "quantile",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "linear-lead-interactions",
+      "family": "quantile",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": true
+    },
+    {
+      "name": "trees-btc",
+      "family": "trees",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "trees-market",
+      "family": "trees",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "trees-shallow",
+      "family": "trees",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 7,
+      "min_leaf": 65,
+      "learning_rate": 0.04,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "trees-recent",
+      "family": "trees",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": 730,
+      "leaf_nodes": 7,
+      "min_leaf": 60,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    }
+  ],
+  "close_candidates": [
+    {
+      "name": "persistence",
+      "family": "persistence",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "ridge-btc",
+      "family": "ridge",
+      "groups": [],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 10,
+      "lead_interaction": false
+    },
+    {
+      "name": "ridge-market",
+      "family": "ridge",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 30,
+      "lead_interaction": false
+    },
+    {
+      "name": "extra-trees",
+      "family": "extra-trees",
+      "groups": [
+        "eth",
+        "alt"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 60,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    },
+    {
+      "name": "mlp-btc-lags",
+      "family": "mlp",
+      "groups": [
+        "lag"
+      ],
+      "history_days": null,
+      "leaf_nodes": 15,
+      "min_leaf": 40,
+      "learning_rate": 0.06,
+      "alpha": 0.005,
+      "lead_interaction": false
+    }
+  ],
+  "quantiles": {
+    "close": 0.5,
+    "low": 0.1,
+    "high": 0.9
+  }
+}

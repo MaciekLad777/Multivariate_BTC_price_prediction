@@ -1,0 +1,4 @@
+scale,candidate,development_guardrail
+day,logistic-recent@0.25,True
+month,step-ridge-recent@0.25,True
+week,logistic-recent@0.25,True

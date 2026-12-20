@@ -1,0 +1,115 @@
+{
+  "hashes": {
+    "btc.csv": "f4b6123203f78eaa05d92ce04915744fff7796e072655de7a5d26e1c79a055bd",
+    "eth.csv": "c57c3b47cf2bd0b9d99dcdd2827675cde12fb2117e509b79be760ff5c84a986c",
+    "bnb.csv": "202dcf566032d75550f44aa9ed622b18e5e211b56eb14cf3a7f5482ce3c97a13",
+    "bch.csv": "6320fb94607f6b09c0eabce8817cb9a1a908aeaeba841c783510ffc7e8a8b04c",
+    "doge.csv": "0f244aa0fbc6a0d06cf4f71bbfb5db22b64e4ca09a565a1b683da4b88af5619f",
+    "avax.csv": "2c39aa4330818aefb59391fe126ae90da2ece8f4c5acfdb1b146578c65f413f3"
+  },
+  "end": "2026-12-19 00:00:00",
+  "refit_days": 30,
+  "candidates": [
+    {
+      "name": "adaptive-logistic-180",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 180,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-logistic-180-step",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 180,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "adaptive-logistic-365",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 365,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-logistic-365-step",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 365,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "adaptive-logistic-730",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 730,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-logistic-730-step",
+      "family": "logistic",
+      "param": 0.01,
+      "recent": 730,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-180",
+      "family": "ridge",
+      "param": 100,
+      "recent": 180,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-180-step",
+      "family": "ridge",
+      "param": 100,
+      "recent": 180,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-365",
+      "family": "ridge",
+      "param": 100,
+      "recent": 365,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-365-step",
+      "family": "ridge",
+      "param": 100,
+      "recent": 365,
+      "step": true,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-730",
+      "family": "ridge",
+      "param": 100,
+      "recent": 730,
+      "step": false,
+      "core": false
+    },
+    {
+      "name": "adaptive-ridge-730-step",
+      "family": "ridge",
+      "param": 100,
+      "recent": 730,
+      "step": true,
+      "core": false
+    }
+  ],
+  "shrink": [
+    0.25,
+    0.5,
+    1
+  ]
+}
