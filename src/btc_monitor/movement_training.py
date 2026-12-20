@@ -44,7 +44,7 @@ def run_movement_training(features: pd.DataFrame, btc: pd.DataFrame, output: Pat
         benchmark = walk_forward(examples, Experiment('benchmark', 'baseline'), holdout_start, str(cutoff.date()), 180)
         benchmark['forecast_close'] = (benchmark.forecast_low + benchmark.forecast_high) / 2
         benchmark = benchmark.merge(examples[['origin', 'lead', 'actual_close']], on=['origin', 'lead'], validate='one_to_one')
-        for predicted, split, name in ((selected, 'holdout', config.name), (benchmark, 'benchmark', 'benchmark')):
+        for predicted, name in ((selected, config.name), (benchmark, 'benchmark')):
             predicted.assign(scale=scale.value, kind='backtest').to_csv(output / f'holdout-{scale.value}-{name}.csv', index=False)
             summary = scores(predicted, .1)
             close_error = (predicted.forecast_close - predicted.actual_close).abs() / predicted.reference_usd
@@ -52,7 +52,7 @@ def run_movement_training(features: pd.DataFrame, btc: pd.DataFrame, output: Pat
                                  (predicted.actual_close > predicted.reference_usd))
             summary['relative_mae_close'] = close_error.groupby(predicted.lead).mean()
             summary['direction_accuracy'] = correct_direction.groupby(predicted.lead).mean()
-            metrics.append(summary.reset_index().assign(split=split, scale=scale.value, experiment=name))
+            metrics.append(summary.reset_index().assign(split='holdout', scale=scale.value, experiment=name))
         live_fold = scheduled_cutoff(cutoff, config.refit_days)
         band_fold = scheduled_cutoff(cutoff, 180)
         live = models.get(live_fold)

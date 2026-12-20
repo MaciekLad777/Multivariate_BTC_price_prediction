@@ -118,6 +118,10 @@ def export_json(archive: Path, output: Path, results: Path | None = None) -> Non
         actuals = [dict(row) for row in conn.execute("SELECT * FROM actuals ORDER BY target_start, scale")]
     latest_origin = max((row["origin"] for row in forecasts if row["kind"] == "live"), default=None)
     metrics = [] if results is None else json.loads(pd.read_csv(results).to_json(orient="records"))
+    # The published report's holdout comparison includes the selected model and benchmark.
+    for metric in metrics:
+        if metric['split'] == 'benchmark':
+            metric['split'] = 'holdout'
     # The report offers distinct selected-model and benchmark views. When the
     # benchmark itself wins selection, expose those same holdout forecasts in
     # both views without duplicating rows in the canonical SQLite archive.
