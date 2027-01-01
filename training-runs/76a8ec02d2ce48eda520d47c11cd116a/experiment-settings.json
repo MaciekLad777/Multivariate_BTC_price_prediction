@@ -1,0 +1,19 @@
+{
+  "model_version": "movement-v1",
+  "holdout_start": "2023-01-01",
+  "holdout_end": "2027-01-01",
+  "training_cutoff": "2027-01-01",
+  "source_sha256": {
+    "btc.csv": "31412b6405b21cc5a21792a7b83e9e79b8952e1f0cdbfa9bf7129140edc1142b",
+    "eth.csv": "108b36b192537c3e3a6626ae3a1d64e6186f2dea905f58b4274ed5386b4854e6",
+    "bnb.csv": "a789f2a3a6f5f4f7c6cc078768339317cd4ae79c216a34845158a9b63d72fffd",
+    "bch.csv": "94aa00003e176a6e42544a26515d0f2aef7f8710bc8f8db3729607b11971394a",
+    "doge.csv": "9d0095198e2766556f00d8f0fa558199698b60ec2303db7f1f09ab80237a353f",
+    "avax.csv": "200a5ccd210e816095b54ad336e7b20ba5874868a7034075011c9762d88a507c"
+  },
+  "packages": {
+    "pandas": "2.3.3",
+    "numpy": "1.25.0",
+    "scikit-learn": "1.9.1"
+  }
+}
